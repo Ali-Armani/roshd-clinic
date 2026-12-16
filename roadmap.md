@@ -1,4 +1,5 @@
 # Clinic platform roadmap
+
 - [ ] Persian RTL design system and complete public pages
 - [ ] Cloud content schema and secure user profiles / separate roles
 - [ ] Real schedule-based booking with atomic conflict prevention

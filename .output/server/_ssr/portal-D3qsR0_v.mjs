@@ -9,7 +9,7 @@ import { a as persianDate, l as statusLabels, n as faNumber, o as persianTime } 
 import { n as toast } from "../_libs/sonner.mjs";
 import { t as createClient } from "../_libs/supabase__supabase-js.mjs";
 import processModule from "node:process";
-//#region node_modules/.nitro/vite/services/ssr/assets/portal-rSYGowv4.js
+//#region node_modules/.nitro/vite/services/ssr/assets/portal-D3qsR0_v.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var RESULT = "lovable-preview-auth:result";
@@ -463,7 +463,8 @@ function Portal() {
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: m.subject }),
 							" — ",
 							m.name,
-							" · ",
+							" ·",
+							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								dir: "ltr",
 								children: m.phone

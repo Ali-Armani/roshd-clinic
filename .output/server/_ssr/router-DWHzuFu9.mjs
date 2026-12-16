@@ -9,7 +9,7 @@ import { t as Route$7 } from "../_slug-C81lkFRU.mjs";
 import { t as Route$8 } from "./routes-iv09YQTh.mjs";
 import { t as Route$9 } from "../_slug-CIEQp2ud.mjs";
 import { t as Route$10 } from "./articles-Bg34yJYU.mjs";
-import { t as Route$11 } from "./booking-DkCLCEGU.mjs";
+import { t as Route$11 } from "./booking-CD3a71ww.mjs";
 import { t as Toaster } from "../_libs/sonner.mjs";
 import { t as Route$12 } from "./contact-Cn0ifY9q.mjs";
 import { t as Route$13 } from "./faq-bBt_LPAT.mjs";
@@ -17,7 +17,7 @@ import { t as Route$14 } from "./gallery-B10iIot5.mjs";
 import { t as Route$15 } from "./services-Bi3s8G7_.mjs";
 import { t as Route$16 } from "./therapists-BdeV8Ol3.mjs";
 import { t as QueryClient } from "../_libs/tanstack__query-core.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-DFQeqROz.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-DWHzuFu9.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var Toaster$1 = ({ ...props }) => {
@@ -32,7 +32,7 @@ var Toaster$1 = ({ ...props }) => {
 		...props
 	});
 };
-var styles_default = "/assets/styles-C2gxy8JP.css";
+var styles_default = "/assets/styles-Dj1Udh7U.css";
 function reportLovableError(error, context = {}) {
 	if (typeof window === "undefined") return;
 	window.__lovableEvents?.captureException?.(error, {
@@ -231,7 +231,7 @@ var Route$1 = createFileRoute("/privacy")({
 	head: () => pageHead("حریم خصوصی", "نحوه حفاظت کلینیک رشد از اطلاعات مراجعان."),
 	component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
-var $$splitComponentImporter = () => import("./portal-rSYGowv4.mjs");
+var $$splitComponentImporter = () => import("./portal-D3qsR0_v.mjs");
 var Route = createFileRoute("/_authenticated/portal")({
 	head: () => ({ meta: [{ title: "حساب کاربری | کلینیک رشد" }, {
 		name: "robots",

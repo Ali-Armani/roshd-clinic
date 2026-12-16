@@ -20,7 +20,9 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">۴۰۴</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">صفحه یافت نشد</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">
+          صفحه یافت نشد
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
           صفحه‌ای که به دنبال آن هستید وجود ندارد یا منتقل شده است.
         </p>
@@ -75,38 +77,50 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "کلینیک رشد | کاردرمانی و توان‌بخشی" },
-      { name: "description", content: "کلینیک رشد؛ مرکز کاردرمانی و توان‌بخشی برای کودکان، بزرگسالان و سالمندان." },
-      
-      { property: "og:title", content: "کلینیک رشد | کاردرمانی و توان‌بخشی" },
-      { property: "og:description", content: "کلینیک رشد؛ مرکز کاردرمانی و توان‌بخشی برای کودکان، بزرگسالان و سالمندان." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" },
-    ],
-  }),
-  shellComponent: RootShell,
-  component: RootComponent,
-  notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
-});
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+  {
+    head: () => ({
+      // Replace these placeholders with the app's name and description when first building the app.
+      // Each content route, / included, must still set its own head(). Never add og:image or
+      // twitter:image here: every page without its own would inherit the root's preview image.
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "کلینیک رشد | کاردرمانی و توان‌بخشی" },
+        {
+          name: "description",
+          content:
+            "کلینیک رشد؛ مرکز کاردرمانی و توان‌بخشی برای کودکان، بزرگسالان و سالمندان.",
+        },
+
+        { property: "og:title", content: "کلینیک رشد | کاردرمانی و توان‌بخشی" },
+        {
+          property: "og:description",
+          content:
+            "کلینیک رشد؛ مرکز کاردرمانی و توان‌بخشی برای کودکان، بزرگسالان و سالمندان.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap",
+        },
+      ],
+    }),
+    shellComponent: RootShell,
+    component: RootComponent,
+    notFoundComponent: NotFoundComponent,
+    errorComponent: ErrorComponent,
+  },
+);
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
@@ -129,7 +143,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <ClinicHeader />
-      <main><Outlet /></main>
+      <main>
+        <Outlet />
+      </main>
       <ClinicFooter />
       <Toaster position="top-center" dir="rtl" />
     </QueryClientProvider>

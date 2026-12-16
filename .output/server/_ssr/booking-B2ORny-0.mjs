@@ -6,9 +6,9 @@ import { g as CircleCheck } from "../_libs/lucide-react.mjs";
 import { i as PageHeader } from "./clinic-shell-CYlgMWnh.mjs";
 import { a as persianDate, i as patientSchema, o as persianTime, t as dateKey } from "./clinic-zrZL-Tq-.mjs";
 import { n as getSlots, r as requestAppointment } from "./clinic.functions-BFZCWFt1.mjs";
-import { t as Route } from "./booking-DkCLCEGU.mjs";
+import { t as Route } from "./booking-CD3a71ww.mjs";
 import { n as toast } from "../_libs/sonner.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/booking-CDjo2zx6.js
+//#region node_modules/.nitro/vite/services/ssr/assets/booking-B2ORny-0.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var labels = [
@@ -287,7 +287,8 @@ function Booking() {
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
 							"زمان: ",
 							persianDate(slot.starts_at),
-							"، ساعت ",
+							"، ساعت",
+							" ",
 							persianTime(slot.starts_at),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
 							"مراجع: ",
