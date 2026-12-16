@@ -1,0 +1,7 @@
+{
+ "settings":[{"key":"contact","value":{"address":"","phone":"","email":"","hours":""}}],
+ "therapists":[],
+ "therapist_services":[],
+ "working_hours":[],
+ "content":[]
+}
