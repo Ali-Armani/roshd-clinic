@@ -5,17 +5,29 @@ import { t as Route } from "./therapists-BdeV8Ol3.mjs";
 //#region node_modules/.nitro/vite/services/ssr/assets/therapists-Mp5GJLhh.js
 var import_jsx_runtime = require_jsx_runtime();
 function Page() {
-	const d = Route.useLoaderData();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageHeader, {
-		title: "تیم درمانی",
-		description: "اطلاعات حرفه‌ای درمانگران تنها پس از بررسی و تأیید کلینیک منتشر می‌شود."
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-		className: "section",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "container",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TherapistGrid, { therapists: d.therapists })
-		})
-	})] });
+  const d = Route.useLoaderData();
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+    import_jsx_runtime.Fragment,
+    {
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageHeader, {
+          title: "تیم درمانی",
+          description:
+            "اطلاعات حرفه‌ای درمانگران تنها پس از بررسی و تأیید کلینیک منتشر می‌شود.",
+        }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+          className: "section",
+          children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+            className: "container",
+            children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              TherapistGrid,
+              { therapists: d.therapists },
+            ),
+          }),
+        }),
+      ],
+    },
+  );
 }
 //#endregion
 export { Page as component };

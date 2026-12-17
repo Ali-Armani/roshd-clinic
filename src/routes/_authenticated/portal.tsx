@@ -417,16 +417,14 @@ function TherapistAdmin({
     const start = String(f.get("start"));
     const end = String(f.get("end"));
     if (days.length && start && end)
-      await supabase
-        .from("working_hours")
-        .insert(
-          days.map((weekday) => ({
-            therapist_id: data.id,
-            weekday,
-            start_time: start,
-            end_time: end,
-          })),
-        );
+      await supabase.from("working_hours").insert(
+        days.map((weekday) => ({
+          therapist_id: data.id,
+          weekday,
+          start_time: start,
+          end_time: end,
+        })),
+      );
     e.currentTarget.reset();
     toast.success("درمانگر ثبت شد. پس از تأیید اطلاعات، او را فعال کنید.");
     void reload();
@@ -636,20 +634,18 @@ function ContentAdmin({
       return;
     }
     const kind = String(f.get("kind"));
-    const { error } = await supabase
-      .from("content")
-      .insert({
-        kind,
-        title,
-        slug: String(f.get("slug")).trim() || crypto.randomUUID(),
-        summary: String(f.get("summary")),
-        body: String(f.get("body")),
-        category: String(f.get("category")),
-        image_url: String(f.get("image_url")),
-        published: f.get("published") === "on",
-        reviewed: f.get("reviewed") === "on",
-        consent_confirmed: f.get("consent") === "on",
-      });
+    const { error } = await supabase.from("content").insert({
+      kind,
+      title,
+      slug: String(f.get("slug")).trim() || crypto.randomUUID(),
+      summary: String(f.get("summary")),
+      body: String(f.get("body")),
+      category: String(f.get("category")),
+      image_url: String(f.get("image_url")),
+      published: f.get("published") === "on",
+      reviewed: f.get("reviewed") === "on",
+      consent_confirmed: f.get("consent") === "on",
+    });
     if (error) toast.error("ذخیره محتوا ممکن نشد. نامک تکراری نباشد.");
     else {
       e.currentTarget.reset();
