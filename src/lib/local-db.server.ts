@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import clinicData from "../../data/clinic.json";
 
 const file = (name: string) => join(process.cwd(), "data", name);
 const seed: [string, string, string][] = [
@@ -82,8 +83,8 @@ type Data = {
   }[];
   content: Content[];
 };
-export const readData = async (): Promise<Data> =>
-  JSON.parse(await readFile(file("clinic.json"), "utf8"));
+// Imported (not read from disk) so the bundler includes it in the serverless build.
+export const readData = async (): Promise<Data> => clinicData as unknown as Data;
 
 type Row = Record<string, string>;
 type Private = { appointments: Row[]; messages: Row[] };
