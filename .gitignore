@@ -14,6 +14,18 @@ Dependencies
 
 vendor/
 
+Build outputs
+
+.output/ dist/
+
+Wrangler
+
+.wrangler/
+
+Vercel
+
+.vercel/
+
 Logs
 
 *.log storage/logs/
