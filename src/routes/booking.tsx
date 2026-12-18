@@ -56,6 +56,7 @@ function Booking() {
     note: "",
   });
   const [reference, setReference] = useState("");
+  const [website, setWebsite] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!service) return;
@@ -95,6 +96,7 @@ function Booking() {
         service,
         therapist: slot.therapist_id,
         startsAt: slot.starts_at,
+        website,
       },
     }).catch(() => ({ error: "ثبت درخواست ممکن نشد." }));
     setBusy(false);
@@ -251,6 +253,18 @@ function Booking() {
           )}
           {step === 4 && (
             <div className="form-grid">
+              <div className="hp-field" aria-hidden="true">
+                <label>
+                  Website
+                  <input
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </label>
+              </div>
               <label className="field">
                 نام و نام خانوادگی
                 <input

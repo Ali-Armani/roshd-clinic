@@ -41,7 +41,9 @@ function Contact() {
       return;
     }
     setBusy(true);
-    const { error } = await submitContact({ data: parsed.data }).catch(() => ({
+    const { error } = await submitContact({
+      data: { ...parsed.data, website: String(f.get("website") ?? "") },
+    }).catch(() => ({
       error: "ارسال پیام ممکن نشد. لطفاً دوباره تلاش کنید.",
     }));
     setBusy(false);
@@ -86,6 +88,12 @@ function Contact() {
             </div>
           </div>
           <form className="form-panel form-grid" onSubmit={submit} noValidate>
+            <div className="hp-field" aria-hidden="true">
+              <label>
+                Website
+                <input name="website" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
             <label className="field">
               نام
               <input name="name" autoComplete="name" required />

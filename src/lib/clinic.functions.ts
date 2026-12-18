@@ -7,6 +7,10 @@ import {
   updatePrivate,
   findSlots,
 } from "@/lib/local-db.server";
+import { isBot } from "@/lib/anti-bot.server";
+
+const honeypot = z.string().max(200).default("");
+const blocked = "ثبت درخواست ممکن نشد. لطفاً کمی بعد دوباره تلاش کنید.";
 
 export const getPublicClinic = createServerFn({ method: "GET" }).handler(
   async () => {
@@ -40,10 +44,12 @@ export const requestAppointment = createServerFn({ method: "POST" })
       service: z.string().max(50),
       therapist: z.string().max(50),
       startsAt: z.string().max(40),
+      website: honeypot,
     }),
   )
-  .handler(({ data }) =>
-    updatePrivate(async (db) => {
+  .handler(async ({ data }) => {
+    if (isBot("booking", data.website)) return { error: blocked };
+    return updatePrivate(async (db) => {
       if (
         db.appointments.filter(
           (a) =>
@@ -76,8 +82,8 @@ export const requestAppointment = createServerFn({ method: "POST" })
         created_at: new Date().toISOString(),
       });
       return { reference };
-    }),
-  );
+    });
+  });
 
 export const submitContact = createServerFn({ method: "POST" })
   .inputValidator(
@@ -86,10 +92,13 @@ export const submitContact = createServerFn({ method: "POST" })
       phone: phoneSchema,
       subject: z.string().trim().min(2).max(150),
       message: z.string().trim().min(5).max(2000),
+      website: honeypot,
     }),
   )
-  .handler(({ data }) =>
-    updatePrivate((db) => {
+  .handler(async ({ data }) => {
+    const { website, ...message } = data;
+    if (isBot("contact", website)) return { error: blocked };
+    return updatePrivate((db) => {
       if (
         db.messages.filter(
           (m) =>
@@ -98,7 +107,7 @@ export const submitContact = createServerFn({ method: "POST" })
         ).length >= 3
       )
         return { error: "لطفاً کمی بعد دوباره تلاش کنید." };
-      db.messages.push({ ...data, created_at: new Date().toISOString() });
+      db.messages.push({ ...message, created_at: new Date().toISOString() });
       return { error: null };
-    }),
-  );
+    });
+  });
