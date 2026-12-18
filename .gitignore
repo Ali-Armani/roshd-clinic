@@ -1,18 +1,31 @@
+Node
+
 node_modules/
-.env
-.env.
-.env*
-!.env.example
+
+Environment files
+
+.env .env.* !.env.example
+
+Private data
+
 data/private.json
+
+Dependencies
 
 vendor/
 
-*.log
-.DS_Store
+Logs
 
-storage/logs/
+*.log storage/logs/
+
+Cache
+
 cache/
 
-*.sql
-*.bak
+Database and backups
 
+.sql .bak
+
+System files
+
+.DS_Store
