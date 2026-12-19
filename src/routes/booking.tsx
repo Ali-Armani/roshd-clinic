@@ -10,6 +10,7 @@ import {
   requestAppointment,
 } from "@/lib/clinic.functions";
 import { PageHeader } from "@/components/clinic/clinic-shell";
+import { solveCaptcha, captchaFailedMessage } from "@/lib/captcha-client";
 import {
   pageHead,
   patientSchema,
@@ -90,6 +91,12 @@ function Booking() {
       return;
     }
     setBusy(true);
+    const captcha = await solveCaptcha().catch(() => null);
+    if (!captcha) {
+      setBusy(false);
+      toast.error(captchaFailedMessage);
+      return;
+    }
     const r = await requestAppointment({
       data: {
         ...parsed.data,
@@ -97,6 +104,7 @@ function Booking() {
         therapist: slot.therapist_id,
         startsAt: slot.starts_at,
         website,
+        captcha,
       },
     }).catch(() => ({ error: "ثبت درخواست ممکن نشد." }));
     setBusy(false);
@@ -343,7 +351,7 @@ function Booking() {
                 مراجع: {patient.name}
               </div>
               <Button onClick={submit} disabled={busy}>
-                {busy ? "در حال ثبت..." : "ثبت درخواست نوبت"}
+                {busy ? "در حال بررسی امنیتی و ثبت..." : "ثبت درخواست نوبت"}
               </Button>
             </div>
           )}

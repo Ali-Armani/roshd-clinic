@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPublicClinic, submitContact } from "@/lib/clinic.functions";
+import { solveCaptcha, captchaFailedMessage } from "@/lib/captcha-client";
 import { PageHeader } from "@/components/clinic/clinic-shell";
 import { pageHead, phoneSchema, faNumber } from "@/lib/clinic";
 const schema = z.object({
@@ -41,8 +42,18 @@ function Contact() {
       return;
     }
     setBusy(true);
+    const captcha = await solveCaptcha().catch(() => null);
+    if (!captcha) {
+      setBusy(false);
+      toast.error(captchaFailedMessage);
+      return;
+    }
     const { error } = await submitContact({
-      data: { ...parsed.data, website: String(f.get("website") ?? "") },
+      data: {
+        ...parsed.data,
+        website: String(f.get("website") ?? ""),
+        captcha,
+      },
     }).catch(() => ({
       error: "ارسال پیام ممکن نشد. لطفاً دوباره تلاش کنید.",
     }));
@@ -119,7 +130,7 @@ function Contact() {
               لطفاً اطلاعات پزشکی حساس را در این فرم وارد نکنید.
             </p>
             <Button disabled={busy} className="field-full">
-              {busy ? "در حال ارسال..." : "ارسال پیام"}
+              {busy ? "در حال بررسی امنیتی و ارسال..." : "ارسال پیام"}
             </Button>
           </form>
         </div>
