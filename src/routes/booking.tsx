@@ -10,7 +10,10 @@ import {
   requestAppointment,
 } from "@/lib/clinic.functions";
 import { PageHeader } from "@/components/clinic/clinic-shell";
-import { solveCaptcha, captchaFailedMessage } from "@/lib/captcha-client";
+import {
+  CaptchaBox,
+  captchaRequiredMessage,
+} from "@/components/clinic/captcha-box";
 import {
   pageHead,
   patientSchema,
@@ -59,6 +62,8 @@ function Booking() {
   const [reference, setReference] = useState("");
   const [website, setWebsite] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   useEffect(() => {
     if (!service) return;
     setLoading(true);
@@ -83,6 +88,10 @@ function Booking() {
   const times = slots.filter((s) => dateKey(s.starts_at) === day);
   const selected = d.services.find((s) => s.id === service);
   async function submit() {
+    if (!captcha) {
+      toast.error(captchaRequiredMessage);
+      return;
+    }
     const parsed = patientSchema.safeParse(patient);
     if (!parsed.success || !slot) {
       toast.error(
@@ -91,12 +100,6 @@ function Booking() {
       return;
     }
     setBusy(true);
-    const captcha = await solveCaptcha().catch(() => null);
-    if (!captcha) {
-      setBusy(false);
-      toast.error(captchaFailedMessage);
-      return;
-    }
     const r = await requestAppointment({
       data: {
         ...parsed.data,
@@ -108,6 +111,9 @@ function Booking() {
       },
     }).catch(() => ({ error: "ثبت درخواست ممکن نشد." }));
     setBusy(false);
+    // Each captcha proof works once, so a new one is needed for the next try.
+    setCaptcha(null);
+    setCaptchaKey((k) => k + 1);
     if ("error" in r) {
       toast.error(r.error);
       setStep(3);
@@ -350,7 +356,15 @@ function Booking() {
                 <br />
                 مراجع: {patient.name}
               </div>
-              <Button onClick={submit} disabled={busy}>
+              <div className="form-grid">
+                <CaptchaBox key={captchaKey} onChange={setCaptcha} />
+              </div>
+              <Button
+                onClick={submit}
+                disabled={busy}
+                aria-disabled={!captcha || busy}
+                className={!captcha ? "opacity-50 cursor-not-allowed" : ""}
+              >
                 {busy ? "در حال بررسی امنیتی و ثبت..." : "ثبت درخواست نوبت"}
               </Button>
             </div>

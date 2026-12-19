@@ -5,7 +5,10 @@ import { toast } from "sonner";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPublicClinic, submitContact } from "@/lib/clinic.functions";
-import { solveCaptcha, captchaFailedMessage } from "@/lib/captcha-client";
+import {
+  CaptchaBox,
+  captchaRequiredMessage,
+} from "@/components/clinic/captcha-box";
 import { PageHeader } from "@/components/clinic/clinic-shell";
 import { pageHead, phoneSchema, faNumber } from "@/lib/clinic";
 const schema = z.object({
@@ -29,9 +32,15 @@ function Contact() {
     (s) => s.key === "contact",
   )?.value as Record<string, string> | undefined;
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   const pending = "پس از تأیید کلینیک درج می‌شود";
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!captcha) {
+      toast.error(captchaRequiredMessage);
+      return;
+    }
     const form = e.currentTarget;
     const f = new FormData(form);
     const parsed = schema.safeParse(Object.fromEntries(f));
@@ -42,12 +51,6 @@ function Contact() {
       return;
     }
     setBusy(true);
-    const captcha = await solveCaptcha().catch(() => null);
-    if (!captcha) {
-      setBusy(false);
-      toast.error(captchaFailedMessage);
-      return;
-    }
     const { error } = await submitContact({
       data: {
         ...parsed.data,
@@ -58,6 +61,9 @@ function Contact() {
       error: "ارسال پیام ممکن نشد. لطفاً دوباره تلاش کنید.",
     }));
     setBusy(false);
+    // Each captcha proof works once, so a new one is needed for the next message.
+    setCaptcha(null);
+    setCaptchaKey((k) => k + 1);
     if (error) {
       toast.error(error);
       return;
@@ -129,7 +135,20 @@ function Contact() {
             <p className="field-full text-xs text-muted-foreground">
               لطفاً اطلاعات پزشکی حساس را در این فرم وارد نکنید.
             </p>
-            <Button disabled={busy} className="field-full">
+            <CaptchaBox key={captchaKey} onChange={setCaptcha} />
+            <Button
+              disabled={busy}
+              aria-disabled={!captcha || busy}
+              onClick={(e) => {
+                if (!captcha) {
+                  e.preventDefault();
+                  toast.error(captchaRequiredMessage);
+                }
+              }}
+              className={
+                "field-full" + (!captcha ? " opacity-50 cursor-not-allowed" : "")
+              }
+            >
               {busy ? "در حال بررسی امنیتی و ارسال..." : "ارسال پیام"}
             </Button>
           </form>

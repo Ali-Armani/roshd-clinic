@@ -1,8 +1,5 @@
 import { getCaptchaChallenge } from "@/lib/clinic.functions";
 
-export const captchaFailedMessage =
-  "بررسی امنیتی انجام نشد. صفحه را تازه کنید و دوباره تلاش کنید.";
-
 type Challenge = {
   algorithm: string;
   challenge: string;
