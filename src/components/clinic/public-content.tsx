@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPublicClinic } from "@/lib/clinic.functions";
-import care from "@/assets/clinic-care.jpg";
+import care from "@/assets/clinic-care.webp";
 import hand from "@/assets/hand-therapy.jpg";
 import room from "@/assets/therapy-room.jpg";
 export type ClinicData = Awaited<ReturnType<typeof getPublicClinic>>;

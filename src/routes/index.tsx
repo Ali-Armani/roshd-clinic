@@ -19,7 +19,7 @@ import {
   AllServicesLink,
 } from "@/components/clinic/public-content";
 import { AppointmentBand } from "@/components/clinic/clinic-shell";
-import care from "@/assets/clinic-care.jpg";
+import care from "@/assets/clinic-care.webp";
 import room from "@/assets/therapy-room.jpg";
 export const Route = createFileRoute("/")({
   loader: () => getPublicClinic(),
