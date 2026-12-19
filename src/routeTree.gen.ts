@@ -8,357 +8,357 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as AuthenticatedRouteRouteImport } from "./routes/_authenticated/route";
-import { Route as AboutRouteImport } from "./routes/about";
-import { Route as AuthRouteImport } from "./routes/auth";
-import { Route as BookingRouteImport } from "./routes/booking";
-import { Route as ContactRouteImport } from "./routes/contact";
-import { Route as FaqRouteImport } from "./routes/faq";
-import { Route as GalleryRouteImport } from "./routes/gallery";
-import { Route as PrivacyRouteImport } from "./routes/privacy";
-import { Route as AuthenticatedPortalRouteImport } from "./routes/_authenticated/portal";
-import { Route as ArticlesIndexRouteImport } from "./routes/articles/index";
-import { Route as ArticlesSlugRouteImport } from "./routes/articles/$slug";
-import { Route as ServicesIndexRouteImport } from "./routes/services/index";
-import { Route as ServicesSlugRouteImport } from "./routes/services/$slug";
-import { Route as TherapistsIndexRouteImport } from "./routes/therapists/index";
-import { Route as TherapistsIdRouteImport } from "./routes/therapists/$id";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BookingRouteImport } from './routes/booking'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
+import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
+import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
+import { Route as ServicesIndexRouteImport } from './routes/services/index'
+import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
+import { Route as TherapistsIndexRouteImport } from './routes/therapists/index'
+import { Route as TherapistsIdRouteImport } from './routes/therapists/$id'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: "/_authenticated",
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AboutRoute = AboutRouteImport.update({
-  id: "/about",
-  path: "/about",
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AuthRoute = AuthRouteImport.update({
-  id: "/auth",
-  path: "/auth",
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const BookingRoute = BookingRouteImport.update({
-  id: "/booking",
-  path: "/booking",
+  id: '/booking',
+  path: '/booking',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ContactRoute = ContactRouteImport.update({
-  id: "/contact",
-  path: "/contact",
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const FaqRoute = FaqRouteImport.update({
-  id: "/faq",
-  path: "/faq",
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const GalleryRoute = GalleryRouteImport.update({
-  id: "/gallery",
-  path: "/gallery",
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
-  id: "/privacy",
-  path: "/privacy",
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
-  id: "/portal",
-  path: "/portal",
+  id: '/portal',
+  path: '/portal',
   getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
+} as any)
 const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
-  id: "/articles/",
-  path: "/articles/",
+  id: '/articles/',
+  path: '/articles/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
-  id: "/articles/$slug",
-  path: "/articles/$slug",
+  id: '/articles/$slug',
+  path: '/articles/$slug',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
-  id: "/services/",
-  path: "/services/",
+  id: '/services/',
+  path: '/services/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ServicesSlugRoute = ServicesSlugRouteImport.update({
-  id: "/services/$slug",
-  path: "/services/$slug",
+  id: '/services/$slug',
+  path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const TherapistsIndexRoute = TherapistsIndexRouteImport.update({
-  id: "/therapists/",
-  path: "/therapists/",
+  id: '/therapists/',
+  path: '/therapists/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const TherapistsIdRoute = TherapistsIdRouteImport.update({
-  id: "/therapists/$id",
-  path: "/therapists/$id",
+  id: '/therapists/$id',
+  path: '/therapists/$id',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/about": typeof AboutRoute;
-  "/auth": typeof AuthRoute;
-  "/booking": typeof BookingRoute;
-  "/contact": typeof ContactRoute;
-  "/faq": typeof FaqRoute;
-  "/gallery": typeof GalleryRoute;
-  "/privacy": typeof PrivacyRoute;
-  "/portal": typeof AuthenticatedPortalRoute;
-  "/articles/$slug": typeof ArticlesSlugRoute;
-  "/services/$slug": typeof ServicesSlugRoute;
-  "/therapists/$id": typeof TherapistsIdRoute;
-  "/articles/": typeof ArticlesIndexRoute;
-  "/services/": typeof ServicesIndexRoute;
-  "/therapists/": typeof TherapistsIndexRoute;
+  '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
+  '/booking': typeof BookingRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
+  '/privacy': typeof PrivacyRoute
+  '/portal': typeof AuthenticatedPortalRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
+  '/services/$slug': typeof ServicesSlugRoute
+  '/therapists/$id': typeof TherapistsIdRoute
+  '/articles/': typeof ArticlesIndexRoute
+  '/services/': typeof ServicesIndexRoute
+  '/therapists/': typeof TherapistsIndexRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/about": typeof AboutRoute;
-  "/auth": typeof AuthRoute;
-  "/booking": typeof BookingRoute;
-  "/contact": typeof ContactRoute;
-  "/faq": typeof FaqRoute;
-  "/gallery": typeof GalleryRoute;
-  "/privacy": typeof PrivacyRoute;
-  "/portal": typeof AuthenticatedPortalRoute;
-  "/articles/$slug": typeof ArticlesSlugRoute;
-  "/services/$slug": typeof ServicesSlugRoute;
-  "/therapists/$id": typeof TherapistsIdRoute;
-  "/articles": typeof ArticlesIndexRoute;
-  "/services": typeof ServicesIndexRoute;
-  "/therapists": typeof TherapistsIndexRoute;
+  '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
+  '/booking': typeof BookingRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
+  '/privacy': typeof PrivacyRoute
+  '/portal': typeof AuthenticatedPortalRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
+  '/services/$slug': typeof ServicesSlugRoute
+  '/therapists/$id': typeof TherapistsIdRoute
+  '/articles': typeof ArticlesIndexRoute
+  '/services': typeof ServicesIndexRoute
+  '/therapists': typeof TherapistsIndexRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/_authenticated": typeof AuthenticatedRouteRouteWithChildren;
-  "/about": typeof AboutRoute;
-  "/auth": typeof AuthRoute;
-  "/booking": typeof BookingRoute;
-  "/contact": typeof ContactRoute;
-  "/faq": typeof FaqRoute;
-  "/gallery": typeof GalleryRoute;
-  "/privacy": typeof PrivacyRoute;
-  "/_authenticated/portal": typeof AuthenticatedPortalRoute;
-  "/articles/$slug": typeof ArticlesSlugRoute;
-  "/services/$slug": typeof ServicesSlugRoute;
-  "/therapists/$id": typeof TherapistsIdRoute;
-  "/articles/": typeof ArticlesIndexRoute;
-  "/services/": typeof ServicesIndexRoute;
-  "/therapists/": typeof TherapistsIndexRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
+  '/booking': typeof BookingRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
+  '/privacy': typeof PrivacyRoute
+  '/_authenticated/portal': typeof AuthenticatedPortalRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
+  '/services/$slug': typeof ServicesSlugRoute
+  '/therapists/$id': typeof TherapistsIdRoute
+  '/articles/': typeof ArticlesIndexRoute
+  '/services/': typeof ServicesIndexRoute
+  '/therapists/': typeof TherapistsIndexRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/about"
-    | "/auth"
-    | "/booking"
-    | "/contact"
-    | "/faq"
-    | "/gallery"
-    | "/privacy"
-    | "/portal"
-    | "/articles/$slug"
-    | "/services/$slug"
-    | "/therapists/$id"
-    | "/articles/"
-    | "/services/"
-    | "/therapists/";
-  fileRoutesByTo: FileRoutesByTo;
+    | '/'
+    | '/about'
+    | '/auth'
+    | '/booking'
+    | '/contact'
+    | '/faq'
+    | '/gallery'
+    | '/privacy'
+    | '/portal'
+    | '/articles/$slug'
+    | '/services/$slug'
+    | '/therapists/$id'
+    | '/articles/'
+    | '/services/'
+    | '/therapists/'
+  fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/about"
-    | "/auth"
-    | "/booking"
-    | "/contact"
-    | "/faq"
-    | "/gallery"
-    | "/privacy"
-    | "/portal"
-    | "/articles/$slug"
-    | "/services/$slug"
-    | "/therapists/$id"
-    | "/articles"
-    | "/services"
-    | "/therapists";
+    | '/'
+    | '/about'
+    | '/auth'
+    | '/booking'
+    | '/contact'
+    | '/faq'
+    | '/gallery'
+    | '/privacy'
+    | '/portal'
+    | '/articles/$slug'
+    | '/services/$slug'
+    | '/therapists/$id'
+    | '/articles'
+    | '/services'
+    | '/therapists'
   id:
-    | "__root__"
-    | "/"
-    | "/_authenticated"
-    | "/about"
-    | "/auth"
-    | "/booking"
-    | "/contact"
-    | "/faq"
-    | "/gallery"
-    | "/privacy"
-    | "/_authenticated/portal"
-    | "/articles/$slug"
-    | "/services/$slug"
-    | "/therapists/$id"
-    | "/articles/"
-    | "/services/"
-    | "/therapists/";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/about'
+    | '/auth'
+    | '/booking'
+    | '/contact'
+    | '/faq'
+    | '/gallery'
+    | '/privacy'
+    | '/_authenticated/portal'
+    | '/articles/$slug'
+    | '/services/$slug'
+    | '/therapists/$id'
+    | '/articles/'
+    | '/services/'
+    | '/therapists/'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren;
-  AboutRoute: typeof AboutRoute;
-  AuthRoute: typeof AuthRoute;
-  BookingRoute: typeof BookingRoute;
-  ContactRoute: typeof ContactRoute;
-  FaqRoute: typeof FaqRoute;
-  GalleryRoute: typeof GalleryRoute;
-  PrivacyRoute: typeof PrivacyRoute;
-  ArticlesSlugRoute: typeof ArticlesSlugRoute;
-  ServicesSlugRoute: typeof ServicesSlugRoute;
-  TherapistsIdRoute: typeof TherapistsIdRoute;
-  ArticlesIndexRoute: typeof ArticlesIndexRoute;
-  ServicesIndexRoute: typeof ServicesIndexRoute;
-  TherapistsIndexRoute: typeof TherapistsIndexRoute;
+  IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  AuthRoute: typeof AuthRoute
+  BookingRoute: typeof BookingRoute
+  ContactRoute: typeof ContactRoute
+  FaqRoute: typeof FaqRoute
+  GalleryRoute: typeof GalleryRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ArticlesSlugRoute: typeof ArticlesSlugRoute
+  ServicesSlugRoute: typeof ServicesSlugRoute
+  TherapistsIdRoute: typeof TherapistsIdRoute
+  ArticlesIndexRoute: typeof ArticlesIndexRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
+  TherapistsIndexRoute: typeof TherapistsIndexRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_authenticated": {
-      id: "/_authenticated";
-      path: "";
-      fullPath: "/";
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/about": {
-      id: "/about";
-      path: "/about";
-      fullPath: "/about";
-      preLoaderRoute: typeof AboutRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/auth": {
-      id: "/auth";
-      path: "/auth";
-      fullPath: "/auth";
-      preLoaderRoute: typeof AuthRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/booking": {
-      id: "/booking";
-      path: "/booking";
-      fullPath: "/booking";
-      preLoaderRoute: typeof BookingRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/contact": {
-      id: "/contact";
-      path: "/contact";
-      fullPath: "/contact";
-      preLoaderRoute: typeof ContactRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/faq": {
-      id: "/faq";
-      path: "/faq";
-      fullPath: "/faq";
-      preLoaderRoute: typeof FaqRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/gallery": {
-      id: "/gallery";
-      path: "/gallery";
-      fullPath: "/gallery";
-      preLoaderRoute: typeof GalleryRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/privacy": {
-      id: "/privacy";
-      path: "/privacy";
-      fullPath: "/privacy";
-      preLoaderRoute: typeof PrivacyRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_authenticated/portal": {
-      id: "/_authenticated/portal";
-      path: "/portal";
-      fullPath: "/portal";
-      preLoaderRoute: typeof AuthenticatedPortalRouteImport;
-      parentRoute: typeof AuthenticatedRouteRoute;
-    };
-    "/articles/": {
-      id: "/articles/";
-      path: "/articles";
-      fullPath: "/articles/";
-      preLoaderRoute: typeof ArticlesIndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/articles/$slug": {
-      id: "/articles/$slug";
-      path: "/articles/$slug";
-      fullPath: "/articles/$slug";
-      preLoaderRoute: typeof ArticlesSlugRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/services/": {
-      id: "/services/";
-      path: "/services";
-      fullPath: "/services/";
-      preLoaderRoute: typeof ServicesIndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/services/$slug": {
-      id: "/services/$slug";
-      path: "/services/$slug";
-      fullPath: "/services/$slug";
-      preLoaderRoute: typeof ServicesSlugRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/therapists/": {
-      id: "/therapists/";
-      path: "/therapists";
-      fullPath: "/therapists/";
-      preLoaderRoute: typeof TherapistsIndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/therapists/$id": {
-      id: "/therapists/$id";
-      path: "/therapists/$id";
-      fullPath: "/therapists/$id";
-      preLoaderRoute: typeof TherapistsIdRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking': {
+      id: '/booking'
+      path: '/booking'
+      fullPath: '/booking'
+      preLoaderRoute: typeof BookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/portal': {
+      id: '/_authenticated/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof AuthenticatedPortalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/articles/': {
+      id: '/articles/'
+      path: '/articles'
+      fullPath: '/articles/'
+      preLoaderRoute: typeof ArticlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articles/$slug': {
+      id: '/articles/$slug'
+      path: '/articles/$slug'
+      fullPath: '/articles/$slug'
+      preLoaderRoute: typeof ArticlesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/': {
+      id: '/services/'
+      path: '/services'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/$slug': {
+      id: '/services/$slug'
+      path: '/services/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/therapists/': {
+      id: '/therapists/'
+      path: '/therapists'
+      fullPath: '/therapists/'
+      preLoaderRoute: typeof TherapistsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/therapists/$id': {
+      id: '/therapists/$id'
+      path: '/therapists/$id'
+      fullPath: '/therapists/$id'
+      preLoaderRoute: typeof TherapistsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute;
+  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortalRoute: AuthenticatedPortalRoute,
-};
+}
 
 const AuthenticatedRouteRouteWithChildren =
-  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren);
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -376,17 +376,17 @@ const rootRouteChildren: RootRouteChildren = {
   ArticlesIndexRoute: ArticlesIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   TherapistsIndexRoute: TherapistsIndexRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from "./router.tsx";
-import type { startInstance } from "./start.ts";
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
   interface Register {
-    ssr: true;
-    router: Awaited<ReturnType<typeof getRouter>>;
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
