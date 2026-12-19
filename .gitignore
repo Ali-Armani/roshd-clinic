@@ -1,43 +1,58 @@
-Node
+#Node
 
 node_modules/
 
-Environment files
+#Environment files
 
-.env .env.* !.env.example
+.env
+.env.*
+!.env.example
 
-Private data
+#Private data
 
 data/private.json
 
-Dependencies
+#Dependencies
 
 vendor/
 
-Build outputs
+#Build outputs
 
-.output/ dist/
+.output/
+dist/
 
-Wrangler
+#Wrangler
 
 .wrangler/
 
-Vercel
+#Vercel
 
 .vercel/
 
-Logs
+#Logs
 
-*.log storage/logs/
+*.log
+storage/logs/
 
-Cache
+#Cache
 
 cache/
 
-Database and backups
+#Database and backups
 
-.sql .bak
+.sql
+.bak
 
-System files
+#System files
 
 .DS_Store
+
+.output
+.wrangler
+.vercel
+node_modules
+.env
+.env.*
+!.env.example
+data/private.json
+*.bak
