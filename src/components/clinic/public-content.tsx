@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getPublicClinic } from "@/lib/clinic.functions";
 import care from "@/assets/clinic-care.webp";
-import hand from "@/assets/hand-therapy.jpg";
+import hand from "@/assets/hand-therapy.webp";
 import room from "@/assets/therapy-room.jpg";
 export type ClinicData = Awaited<ReturnType<typeof getPublicClinic>>;
 export const serviceIcons = [

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/clinic/clinic-shell";
 import { TherapistGrid } from "@/components/clinic/public-content";
 import { pageHead, serviceDescriptions } from "@/lib/clinic";
 import care from "@/assets/clinic-care.webp";
-import hand from "@/assets/hand-therapy.jpg";
+import hand from "@/assets/hand-therapy.webp";
 export const Route = createFileRoute("/services/$slug")({
   loader: async ({ params }) => {
     const d = await getPublicClinic();
