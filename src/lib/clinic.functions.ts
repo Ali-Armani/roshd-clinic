@@ -9,8 +9,12 @@ import {
   createContactMessage,
 } from "@/lib/clinic-db.server";
 import { isBot } from "@/lib/anti-bot.server";
+import { newChallenge, verifyCaptcha } from "@/lib/captcha.server";
 
 const honeypot = z.string().max(200).default("");
+const captchaProof = z.string().min(20).max(4000);
+const captchaRejected =
+  "بررسی امنیتی ناموفق بود. صفحه را تازه کنید و دوباره تلاش کنید.";
 const blocked = "ثبت درخواست ممکن نشد. لطفاً کمی بعد دوباره تلاش کنید.";
 
 export const getPublicClinic = createServerFn({ method: "GET" }).handler(
@@ -30,6 +34,13 @@ export const getPublicClinic = createServerFn({ method: "GET" }).handler(
   },
 );
 
+export const getCaptchaChallenge = createServerFn({ method: "POST" }).handler(
+  async () => {
+    if (isBot("challenge", "", 30)) throw new Error("Too many requests");
+    return newChallenge();
+  },
+);
+
 export const getSlots = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
@@ -37,7 +48,10 @@ export const getSlots = createServerFn({ method: "POST" })
       therapist: z.string().uuid().optional(),
     }),
   )
-  .handler(({ data }) => findSlots(data.service, data.therapist));
+  .handler(async ({ data }) => {
+    if (isBot("slots", "", 60)) return [];
+    return findSlots(data.service, data.therapist);
+  });
 
 export const requestAppointment = createServerFn({ method: "POST" })
   .inputValidator(
@@ -46,10 +60,12 @@ export const requestAppointment = createServerFn({ method: "POST" })
       therapist: z.string().uuid(),
       startsAt: z.string().datetime(),
       website: honeypot,
+      captcha: captchaProof,
     }),
   )
   .handler(async ({ data }) => {
     if (isBot("booking", data.website)) return { error: blocked };
+    if (!(await verifyCaptcha(data.captcha))) return { error: captchaRejected };
     return createAppointment({
       service: data.service,
       therapist: data.therapist,
@@ -69,10 +85,12 @@ export const submitContact = createServerFn({ method: "POST" })
       subject: z.string().trim().min(2).max(150),
       message: z.string().trim().min(5).max(2000),
       website: honeypot,
+      captcha: captchaProof,
     }),
   )
   .handler(async ({ data }) => {
-    const { website, ...message } = data;
+    const { website, captcha, ...message } = data;
     if (isBot("contact", website)) return { error: blocked };
+    if (!(await verifyCaptcha(captcha))) return { error: captchaRejected };
     return createContactMessage(message);
   });

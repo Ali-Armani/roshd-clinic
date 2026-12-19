@@ -96,9 +96,7 @@ export async function readData(): Promise<Data> {
   const [therapists, content, settings] = await Promise.all([
     c
       .from("therapists")
-      .select(
-        "id, full_name, title, biography, qualifications, image_url, active",
-      )
+      .select("id, full_name, title, biography, qualifications, image_url, active")
       .eq("active", true),
     c
       .from("content")
@@ -194,4 +192,14 @@ export async function createContactMessage(m: {
     p_message: m.message,
   });
   return { error: error ? friendlyError(error) : null };
+}
+
+// One-time use: returns false if this captcha solution was already used.
+export async function consumeCaptcha(id: string): Promise<boolean> {
+  const { data, error } = await db().rpc("consume_captcha", { p_id: id });
+  if (error) {
+    console.error("[db]", error.code, error.message);
+    return false;
+  }
+  return data === true;
 }
