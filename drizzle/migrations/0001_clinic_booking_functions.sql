@@ -1,0 +1,26 @@
+CREATE FUNCTION public.available_slots(p_service uuid,p_therapist uuid DEFAULT NULL) RETURNS TABLE(therapist_id uuid,therapist_name text,starts_at timestamptz,ends_at timestamptz) LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+WITH cfg AS (SELECT COALESCE((SELECT value->>'timezone' FROM clinic_settings WHERE key='booking'),'Asia/Tehran') tz),
+d AS (SELECT gs::date AS dt FROM cfg, generate_series((now() AT TIME ZONE cfg.tz)::date,(now() AT TIME ZONE cfg.tz)::date+30,interval '1 day') gs),
+c AS (SELECT t.id tid,t.full_name tname,((d.dt+x.slot_time) AT TIME ZONE cfg.tz) s,((d.dt+x.slot_time+make_interval(mins=>sv.duration_minutes)) AT TIME ZONE cfg.tz) e
+ FROM d CROSS JOIN cfg JOIN working_hours w ON w.weekday=extract(dow FROM d.dt)::int JOIN therapists t ON t.id=w.therapist_id AND t.active JOIN therapist_services ts ON ts.therapist_id=t.id AND ts.service_id=p_service JOIN services sv ON sv.id=p_service AND sv.published
+ CROSS JOIN LATERAL (SELECT gt::time slot_time FROM generate_series(d.dt+w.start_time,d.dt+w.end_time-make_interval(mins=>sv.duration_minutes),make_interval(mins=>sv.duration_minutes)) gt) x
+ WHERE (p_therapist IS NULL OR t.id=p_therapist) AND (w.break_start IS NULL OR NOT tsrange(d.dt+x.slot_time,d.dt+x.slot_time+make_interval(mins=>sv.duration_minutes),'[)') && tsrange(d.dt+w.break_start,d.dt+w.break_end,'[)')))
+SELECT tid,tname,s,e FROM c WHERE s>now()
+AND NOT EXISTS(SELECT 1 FROM appointments a WHERE a.therapist_id=c.tid AND a.status IN ('pending','confirmed','completed') AND tstzrange(a.starts_at,a.ends_at,'[)') && tstzrange(c.s,c.e,'[)'))
+AND NOT EXISTS(SELECT 1 FROM blocked_times b WHERE (b.therapist_id IS NULL OR b.therapist_id=c.tid) AND tstzrange(b.starts_at,b.ends_at,'[)') && tstzrange(c.s,c.e,'[)')) ORDER BY s,tname; $$;
+GRANT EXECUTE ON FUNCTION public.available_slots(uuid,uuid) TO anon,authenticated;
+CREATE FUNCTION public.request_appointment(p_service uuid,p_therapist uuid,p_starts_at timestamptz,p_name text,p_phone text,p_visit_type text,p_note text DEFAULT '') RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE slot record; ref text; BEGIN
+IF char_length(trim(p_name)) NOT BETWEEN 3 AND 100 OR p_phone!~'^09[0-9]{9}$' OR p_visit_type NOT IN ('child','adult') OR char_length(COALESCE(p_note,''))>500 THEN RAISE EXCEPTION 'اطلاعات واردشده معتبر نیست.'; END IF;
+PERFORM pg_advisory_xact_lock(hashtextextended(p_therapist::text,0));
+IF (SELECT count(*) FROM appointments WHERE phone=p_phone AND created_at>now()-interval '1 day' AND status IN ('pending','confirmed'))>=3 THEN RAISE EXCEPTION 'برای پیگیری درخواست‌ها با پذیرش تماس بگیرید.'; END IF;
+SELECT * INTO slot FROM available_slots(p_service,p_therapist) WHERE starts_at=p_starts_at LIMIT 1;
+IF NOT FOUND THEN RAISE EXCEPTION 'این نوبت دیگر در دسترس نیست. لطفاً زمان دیگری انتخاب کنید.'; END IF;
+INSERT INTO appointments(patient_user_id,patient_name,phone,visit_type,service_id,therapist_id,starts_at,ends_at,public_note) VALUES(auth.uid(),trim(p_name),p_phone,p_visit_type,p_service,p_therapist,slot.starts_at,slot.ends_at,COALESCE(p_note,'')) RETURNING reference INTO ref; RETURN ref;
+EXCEPTION WHEN exclusion_violation THEN RAISE EXCEPTION 'این نوبت دیگر در دسترس نیست. لطفاً زمان دیگری انتخاب کنید.'; END; $$;
+GRANT EXECUTE ON FUNCTION public.request_appointment(uuid,uuid,timestamptz,text,text,text,text) TO anon,authenticated;
+CREATE FUNCTION public.submit_contact(p_name text,p_phone text,p_subject text,p_message text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF (SELECT count(*) FROM contact_messages WHERE phone=p_phone AND created_at>now()-interval '1 hour')>=3 THEN RAISE EXCEPTION 'لطفاً کمی بعد دوباره تلاش کنید.'; END IF; INSERT INTO contact_messages(name,phone,subject,message) VALUES(trim(p_name),p_phone,trim(p_subject),trim(p_message)); END; $$;
+GRANT EXECUTE ON FUNCTION public.submit_contact(text,text,text,text) TO anon,authenticated;
+CREATE FUNCTION public.cancel_own_appointment(p_id uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN UPDATE appointments SET status='cancelled' WHERE id=p_id AND patient_user_id=auth.uid() AND status IN ('pending','confirmed') AND starts_at>now()+interval '24 hours'; IF NOT FOUND THEN RAISE EXCEPTION 'امکان لغو این نوبت وجود ندارد.'; END IF; END; $$;
+REVOKE ALL ON FUNCTION public.cancel_own_appointment(uuid) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.cancel_own_appointment(uuid) TO authenticated;
+CREATE FUNCTION public.claim_initial_owner() RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF auth.uid() IS NULL THEN RETURN false; END IF; LOCK TABLE user_roles IN EXCLUSIVE MODE; IF EXISTS(SELECT 1 FROM user_roles WHERE role='owner') THEN RETURN false; END IF; INSERT INTO user_roles VALUES(auth.uid(),'owner') ON CONFLICT DO NOTHING; RETURN true; END; $$;
+REVOKE ALL ON FUNCTION public.claim_initial_owner() FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.claim_initial_owner() TO authenticated;
