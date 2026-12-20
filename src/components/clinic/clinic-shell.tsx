@@ -70,7 +70,7 @@ export function ClinicHeader() {
               asChild
               className="account-link"
             >
-              <Link to="/portal" aria-label="ورود به حساب کاربری">
+              <Link to="/admin/login" aria-label="ورود به حساب کاربری">
                 <UserRound />
               </Link>
             </Button>
@@ -124,7 +124,7 @@ export function ClinicHeader() {
               </Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/portal" onClick={() => setOpen(false)}>
+              <Link to="/admin/login" onClick={() => setOpen(false)}>
                 <UserRound />
                 حساب کاربری
               </Link>
@@ -185,7 +185,7 @@ export function ClinicFooter() {
                 </li>
               ))}
               <li>
-                <Link to="/portal">حساب کاربری و مدیریت</Link>
+                <Link to="/admin/login">حساب کاربری و مدیریت</Link>
               </li>
             </ul>
           </div>
