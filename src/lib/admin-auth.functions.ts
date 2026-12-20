@@ -86,8 +86,7 @@ export const beginMfaEnrollment = createServerFn({ method: "POST" }).handler(
     if (!started) {
       return {
         error: "تأیید دومرحله‌ای برای این حساب قبلاً فعال شده است." as
-          | string
-          | null,
+          string | null,
         secret: "",
         uri: "",
       };
@@ -117,10 +116,16 @@ export const confirmMfaEnrollment = createServerFn({ method: "POST" })
     );
     if (result === "locked") {
       await endStaffSession();
-      return { error: mfaLocked as string | null, recoveryCodes: [] as string[] };
+      return {
+        error: mfaLocked as string | null,
+        recoveryCodes: [] as string[],
+      };
     }
     if (result !== "ok") {
-      return { error: mfaInvalid as string | null, recoveryCodes: [] as string[] };
+      return {
+        error: mfaInvalid as string | null,
+        recoveryCodes: [] as string[],
+      };
     }
     await createStaffSession(staff.userId, true); // pending -> full session
     await audit(staff.userId, "admin_mfa_enrolled");

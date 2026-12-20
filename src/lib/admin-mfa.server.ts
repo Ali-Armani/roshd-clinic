@@ -54,7 +54,8 @@ export async function isEnrolled(userId: string): Promise<boolean> {
 
 function isLocked(row: MfaRow): boolean {
   return (
-    row.locked_until !== null && new Date(row.locked_until).getTime() > Date.now()
+    row.locked_until !== null &&
+    new Date(row.locked_until).getTime() > Date.now()
   );
 }
 
@@ -164,9 +165,11 @@ export async function confirmEnrollment(
   const codes = generateRecoveryCodes(8);
   const client = db();
   await client.from("admin_recovery_codes").delete().eq("user_id", userId);
-  const { error } = await client.from("admin_recovery_codes").insert(
-    codes.map((c) => ({ user_id: userId, code_hash: hashRecoveryCode(c) })),
-  );
+  const { error } = await client
+    .from("admin_recovery_codes")
+    .insert(
+      codes.map((c) => ({ user_id: userId, code_hash: hashRecoveryCode(c) })),
+    );
   if (error) throw error;
   await client
     .from("admin_mfa")
@@ -182,6 +185,7 @@ export async function verifyLoginCode(
 ): Promise<CodeResult> {
   const compact = raw.replace(/[\s-]/g, "");
   if (/^[0-9]{6}$/.test(compact)) return checkTotp(userId, compact, true);
-  if (/^[A-Za-z0-9]{10}$/.test(compact)) return useRecoveryCode(userId, compact);
+  if (/^[A-Za-z0-9]{10}$/.test(compact))
+    return useRecoveryCode(userId, compact);
   return "invalid";
 }

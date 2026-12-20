@@ -206,10 +206,7 @@ export async function requirePendingStaff(): Promise<Staff> {
 export async function endStaffSession(): Promise<void> {
   const token = getCookie(cookieName());
   if (token) {
-    await db()
-      .from("admin_sessions")
-      .delete()
-      .eq("token_hash", sha256(token));
+    await db().from("admin_sessions").delete().eq("token_hash", sha256(token));
   }
   deleteCookie(cookieName(), baseCookie());
 }

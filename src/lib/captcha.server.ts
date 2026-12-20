@@ -9,7 +9,9 @@ const LIFETIME_MS = 5 * 60 * 1000;
 function hmacKey(): string | null {
   const key = process.env["ALTCHA_HMAC_KEY"];
   if (!key || key.length < 32) {
-    console.error("[captcha] ALTCHA_HMAC_KEY is missing or shorter than 32 characters");
+    console.error(
+      "[captcha] ALTCHA_HMAC_KEY is missing or shorter than 32 characters",
+    );
     return null;
   }
   return key;
@@ -28,7 +30,10 @@ export async function newChallenge() {
   };
   const challenge = await createChallenge(options);
   if (challenge.maxnumber && challenge.maxnumber > MAX_NUMBER * 2)
-    console.error("[captcha] difficulty option was ignored:", challenge.maxnumber);
+    console.error(
+      "[captcha] difficulty option was ignored:",
+      challenge.maxnumber,
+    );
   return challenge;
 }
 

@@ -96,7 +96,9 @@ export async function readData(): Promise<Data> {
   const [therapists, content, settings] = await Promise.all([
     c
       .from("therapists")
-      .select("id, full_name, title, biography, qualifications, image_url, active")
+      .select(
+        "id, full_name, title, biography, qualifications, image_url, active",
+      )
       .eq("active", true),
     c
       .from("content")

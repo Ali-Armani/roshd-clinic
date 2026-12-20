@@ -5,11 +5,7 @@ const hits = new Map<string, number[]>();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_HITS = 5;
 
-export function isBot(
-  form: string,
-  honeypot: string,
-  max = MAX_HITS,
-): boolean {
+export function isBot(form: string, honeypot: string, max = MAX_HITS): boolean {
   // Real visitors never see the hidden field, so any value means a bot.
   if (honeypot) return true;
   const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";

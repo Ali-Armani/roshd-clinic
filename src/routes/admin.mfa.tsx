@@ -140,15 +140,15 @@ function AdminMfa() {
           {phase === "verify" && (
             <form className="form-panel form-grid" onSubmit={verify} noValidate>
               <p className="field-full">
-                کد ۶ رقمی را از برنامه Proton Pass (یا برنامه تأیید هویت
-                خود) وارد کنید.
+                کد ۶ رقمی را از برنامه Proton Pass (یا برنامه تأیید هویت خود)
+                وارد کنید.
               </p>
               {codeField}
               <p className="field-full text-xs text-muted-foreground">
                 اگر به برنامه دسترسی ندارید، یکی از کدهای بازیابی (مثل
                 ABCDE-FGHIJ) را وارد کنید. هر کد بازیابی فقط یک بار کار می‌کند.
-                یک کد ۶ رقمی را نمی‌شود دو بار استفاده کرد؛ اگر نپذیرفت، کد
-                بعدی را صبر کنید.
+                یک کد ۶ رقمی را نمی‌شود دو بار استفاده کرد؛ اگر نپذیرفت، کد بعدی
+                را صبر کنید.
               </p>
               <Button type="submit" disabled={busy} className="field-full">
                 {busy ? "در حال بررسی..." : "ورود"}
@@ -159,9 +159,8 @@ function AdminMfa() {
           {phase === "intro" && (
             <div className="form-panel">
               <p>
-                این اولین ورود شماست. باید یک بار تأیید دومرحله‌ای را
-                راه‌اندازی کنید. به یک برنامه تولید کد نیاز دارید (مثلاً
-                Proton Pass).
+                این اولین ورود شماست. باید یک بار تأیید دومرحله‌ای را راه‌اندازی
+                کنید. به یک برنامه تولید کد نیاز دارید (مثلاً Proton Pass).
               </p>
               <p className="text-xs text-muted-foreground">
                 فقط کسی که همین حالا پشت این صفحه است باید این مرحله را انجام
@@ -174,12 +173,16 @@ function AdminMfa() {
           )}
 
           {phase === "secret" && (
-            <form className="form-panel form-grid" onSubmit={confirm} noValidate>
+            <form
+              className="form-panel form-grid"
+              onSubmit={confirm}
+              noValidate
+            >
               <ol className="field-full">
                 <li>
-                  در Proton Pass، آیتم همین سایت را باز کنید، ویرایش را بزنید
-                  و «افزودن کلید 2FA» را انتخاب کنید (نام دکمه ممکن است کمی
-                  فرق کند).
+                  در Proton Pass، آیتم همین سایت را باز کنید، ویرایش را بزنید و
+                  «افزودن کلید 2FA» را انتخاب کنید (نام دکمه ممکن است کمی فرق
+                  کند).
                 </li>
                 <li>کلید زیر را کپی و در آنجا paste کنید.</li>
                 <li>کد ۶ رقمی که ساخته شد را اینجا وارد کنید.</li>
@@ -219,9 +222,9 @@ function AdminMfa() {
             <div className="form-panel">
               <h2>کدهای بازیابی</h2>
               <p>
-                این ۸ کد فقط یک بار نمایش داده می‌شوند. اگر گوشی یا برنامه را
-                از دست دادید، با هر کد می‌توانید یک بار وارد شوید. آن‌ها را در
-                یک یادداشت امن (مثلاً در Proton Pass) ذخیره کنید، نه در پیام‌رسان.
+                این ۸ کد فقط یک بار نمایش داده می‌شوند. اگر گوشی یا برنامه را از
+                دست دادید، با هر کد می‌توانید یک بار وارد شوید. آن‌ها را در یک
+                یادداشت امن (مثلاً در Proton Pass) ذخیره کنید، نه در پیام‌رسان.
               </p>
               <ul dir="ltr" className="font-mono select-all">
                 {codes.map((c) => (

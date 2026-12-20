@@ -16,16 +16,16 @@ A Persian (RTL) website for an occupational therapy clinic. Visitors can browse 
 
 ## Tech stack
 
-| Area | Technology |
-| --- | --- |
-| Framework | [TanStack Start](https://tanstack.com/start) (React 19, TanStack Router, server functions) |
-| Language | TypeScript |
-| Styling | Tailwind CSS 4, Radix UI primitives, lucide-react icons |
-| Validation | Zod |
-| Database | Supabase (PostgreSQL, Row Level Security, SQL functions) |
-| Captcha | `altcha-lib` 1.3.0 on the server, custom Web Worker solver in the browser |
-| Build and hosting | Vite, Nitro, Vercel |
-| Tooling | Bun, ESLint, Prettier, Vitest |
+| Area              | Technology                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Framework         | [TanStack Start](https://tanstack.com/start) (React 19, TanStack Router, server functions) |
+| Language          | TypeScript                                                                                 |
+| Styling           | Tailwind CSS 4, Radix UI primitives, lucide-react icons                                    |
+| Validation        | Zod                                                                                        |
+| Database          | Supabase (PostgreSQL, Row Level Security, SQL functions)                                   |
+| Captcha           | `altcha-lib` 1.3.0 on the server, custom Web Worker solver in the browser                  |
+| Build and hosting | Vite, Nitro, Vercel                                                                        |
+| Tooling           | Bun, ESLint, Prettier, Vitest                                                              |
 
 ## How it works
 
@@ -88,11 +88,11 @@ Then, in the Supabase dashboard, turn off new user sign-ups (Authentication sett
 
 Create a `.env` file in the project root (it is git-ignored):
 
-| Variable | Type | Description |
-| --- | --- | --- |
-| `SUPABASE_URL` | config | Project URL, like `https://<project-id>.supabase.co` |
-| `SUPABASE_SERVICE_ROLE_KEY` | **secret** | Supabase secret key. Bypasses RLS, so keep it server-side only |
-| `ALTCHA_HMAC_KEY` | **secret** | Random key (at least 32 characters) used to sign captcha challenges |
+| Variable                    | Type       | Description                                                         |
+| --------------------------- | ---------- | ------------------------------------------------------------------- |
+| `SUPABASE_URL`              | config     | Project URL, like `https://<project-id>.supabase.co`                |
+| `SUPABASE_SERVICE_ROLE_KEY` | **secret** | Supabase secret key. Bypasses RLS, so keep it server-side only      |
+| `ALTCHA_HMAC_KEY`           | **secret** | Random key (at least 32 characters) used to sign captcha challenges |
 
 Generate the captcha key with:
 
@@ -110,14 +110,14 @@ bun run dev
 
 ### Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `bun run dev` | Start the development server |
-| `bun run build` | Production build |
-| `bun run preview` | Preview the production build |
-| `bun run lint` | Run ESLint |
-| `bun run format` | Format the code with Prettier |
-| `bun run test` | Run the Vitest suite once |
+| Command           | Purpose                       |
+| ----------------- | ----------------------------- |
+| `bun run dev`     | Start the development server  |
+| `bun run build`   | Production build              |
+| `bun run preview` | Preview the production build  |
+| `bun run lint`    | Run ESLint                    |
+| `bun run format`  | Format the code with Prettier |
+| `bun run test`    | Run the Vitest suite once     |
 
 ## Deployment (Vercel)
 

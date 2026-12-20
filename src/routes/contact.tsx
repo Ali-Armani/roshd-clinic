@@ -146,7 +146,8 @@ function Contact() {
                 }
               }}
               className={
-                "field-full" + (!captcha ? " opacity-50 cursor-not-allowed" : "")
+                "field-full" +
+                (!captcha ? " opacity-50 cursor-not-allowed" : "")
               }
             >
               {busy ? "در حال بررسی امنیتی و ارسال..." : "ارسال پیام"}
