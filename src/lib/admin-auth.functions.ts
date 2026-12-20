@@ -1,4 +1,4 @@
-// Server functions for admin login, logout and password change.
+// Server functions for admin login (password + 2FA), logout and password change.
 // Every function that changes something calls assertSameOrigin() (CSRF defense).
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -12,22 +12,38 @@ import {
   createStaffSession,
   endStaffSession,
   getStaff,
+  requirePendingStaff,
   requireStaff,
 } from "@/lib/admin-session.server";
+import {
+  confirmEnrollment,
+  isEnrolled,
+  startEnrollment,
+  verifyLoginCode,
+} from "@/lib/admin-mfa.server";
 
 const invalidLogin = "ایمیل یا رمز عبور اشتباه است.";
 const tooMany = "تعداد تلاش‌ها زیاد است. کمی بعد دوباره تلاش کنید.";
 const captchaRejected =
   "بررسی امنیتی ناموفق بود. صفحه را تازه کنید و دوباره تلاش کنید.";
+const mfaInvalid = "کد نادرست است یا قبلاً استفاده شده است.";
+const mfaLocked =
+  "به‌خاطر تلاش‌های ناموفق زیاد، ورود تا ۱۵ دقیقه قفل شد. از صفحه ورود دوباره شروع کنید.";
 
-// Read-only: used by the route guard (also runs during server rendering).
+// Read-only: used by the route guards (also runs during server rendering).
 export const getAdminSession = createServerFn({ method: "POST" }).handler(
   async () => {
     const staff = await getStaff();
-    return { authenticated: staff !== null, roles: staff?.roles ?? [] };
+    const full = staff?.mfaVerified === true;
+    return {
+      authenticated: full,
+      pendingMfa: staff !== null && !full,
+      roles: full && staff ? staff.roles : [],
+    };
   },
 );
 
+// Step 1: email + password + captcha. This only creates a PENDING session.
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
@@ -46,8 +62,90 @@ export const adminLogin = createServerFn({ method: "POST" })
     // The same message for a wrong email, a wrong password and a non-staff account.
     const userId = await checkStaffPassword(data.email, data.password);
     if (!userId) return { error: invalidLogin };
-    await createStaffSession(userId);
-    await audit(userId, "admin_login");
+    await createStaffSession(userId, false);
+    await audit(userId, "admin_login_password");
+    return { error: null };
+  });
+
+export const getMfaState = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const staff = await requirePendingStaff();
+    return { enrolled: await isEnrolled(staff.userId) };
+  },
+);
+
+// Step 2a (first login only): create the secret to put into the authenticator app.
+export const beginMfaEnrollment = createServerFn({ method: "POST" }).handler(
+  async () => {
+    assertSameOrigin();
+    const staff = await requirePendingStaff();
+    if (isBot("admin-mfa-begin", "", 6)) {
+      return { error: tooMany as string | null, secret: "", uri: "" };
+    }
+    const started = await startEnrollment(staff.userId);
+    if (!started) {
+      return {
+        error: "تأیید دومرحله‌ای برای این حساب قبلاً فعال شده است." as
+          | string
+          | null,
+        secret: "",
+        uri: "",
+      };
+    }
+    return {
+      error: null as string | null,
+      secret: started.secret,
+      uri: started.uri,
+    };
+  },
+);
+
+const codeSchema = z.object({ code: z.string().trim().min(6).max(20) });
+
+// Step 2b (first login only): prove the app works, switch 2FA on, get recovery codes.
+export const confirmMfaEnrollment = createServerFn({ method: "POST" })
+  .inputValidator(codeSchema)
+  .handler(async ({ data }) => {
+    assertSameOrigin();
+    const staff = await requirePendingStaff();
+    if (isBot("admin-mfa-confirm", "", 10)) {
+      return { error: tooMany as string | null, recoveryCodes: [] as string[] };
+    }
+    const { result, recoveryCodes } = await confirmEnrollment(
+      staff.userId,
+      data.code.replace(/\s/g, ""),
+    );
+    if (result === "locked") {
+      await endStaffSession();
+      return { error: mfaLocked as string | null, recoveryCodes: [] as string[] };
+    }
+    if (result !== "ok") {
+      return { error: mfaInvalid as string | null, recoveryCodes: [] as string[] };
+    }
+    await createStaffSession(staff.userId, true); // pending -> full session
+    await audit(staff.userId, "admin_mfa_enrolled");
+    return { error: null as string | null, recoveryCodes };
+  });
+
+// Every later login: the 6-digit code from the app (or a recovery code).
+export const verifyMfaCode = createServerFn({ method: "POST" })
+  .inputValidator(codeSchema)
+  .handler(async ({ data }) => {
+    assertSameOrigin();
+    const staff = await requirePendingStaff();
+    if (isBot("admin-mfa-verify", "", 10)) return { error: tooMany };
+    const result = await verifyLoginCode(staff.userId, data.code);
+    if (result === "locked") {
+      await audit(staff.userId, "admin_mfa_locked");
+      await endStaffSession(); // the attacker must pass password + captcha again
+      return { error: mfaLocked };
+    }
+    if (result !== "ok") {
+      await audit(staff.userId, "admin_mfa_failed");
+      return { error: mfaInvalid };
+    }
+    await createStaffSession(staff.userId, true); // pending -> full session
+    await audit(staff.userId, "admin_login");
     return { error: null };
   });
 
@@ -84,7 +182,7 @@ export const changeAdminPassword = createServerFn({ method: "POST" })
     if (result === "failed") {
       return { error: "تغییر رمز ممکن نشد. دوباره تلاش کنید." };
     }
-    await createStaffSession(staff.userId); // rotate: new session after the change
+    await createStaffSession(staff.userId, true); // rotate: new full session
     await audit(staff.userId, "admin_password_changed");
     return { error: null };
   });
