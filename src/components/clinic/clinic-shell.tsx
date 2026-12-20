@@ -5,7 +5,6 @@ import {
   Menu,
   X,
   CalendarDays,
-  UserRound,
   HeartHandshake,
   ShieldCheck,
   Phone,
@@ -64,16 +63,6 @@ export function ClinicHeader() {
             ))}
           </nav>
           <div className="header-actions">
-            <Button
-              variant="ghost"
-              size="icon"
-              asChild
-              className="account-link"
-            >
-              <Link to="/admin/login" aria-label="ورود به حساب کاربری">
-                <UserRound />
-              </Link>
-            </Button>
             <Button asChild className="book-link">
               <Link to="/booking">
                 <CalendarDays />
@@ -121,12 +110,6 @@ export function ClinicHeader() {
               <Link to="/booking" onClick={() => setOpen(false)}>
                 <CalendarDays />
                 رزرو نوبت آنلاین
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/admin/login" onClick={() => setOpen(false)}>
-                <UserRound />
-                حساب کاربری
               </Link>
             </Button>
           </div>
@@ -185,7 +168,7 @@ export function ClinicFooter() {
                 </li>
               ))}
               <li>
-                <Link to="/admin/login">حساب کاربری و مدیریت</Link>
+                <Link to="/admin/login">ورود کارکنان</Link>
               </li>
             </ul>
           </div>
