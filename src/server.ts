@@ -68,10 +68,19 @@ const securityHeaders: Record<string, string> = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
 };
 
-function withSecurityHeaders(response: Response): Response {
+// Admin pages show patient data: never cache them, never index them.
+function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+function withSecurityHeaders(response: Response, pathname = ""): Response {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(securityHeaders))
     headers.set(name, value);
+  if (isAdminPath(pathname)) {
+    headers.set("cache-control", "no-store");
+    headers.set("x-robots-tag", "noindex, nofollow");
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -81,11 +90,18 @@ function withSecurityHeaders(response: Response): Response {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    let pathname = "";
+    try {
+      pathname = new URL(request.url).pathname;
+    } catch {
+      // keep the default headers only
+    }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return withSecurityHeaders(
         await normalizeCatastrophicSsrResponse(response),
+        pathname,
       );
     } catch (error) {
       console.error(error);
@@ -94,6 +110,7 @@ export default {
           status: 500,
           headers: { "content-type": "text/html; charset=utf-8" },
         }),
+        pathname,
       );
     }
   },
