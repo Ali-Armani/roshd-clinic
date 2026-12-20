@@ -15,6 +15,7 @@ export const Route = createFileRoute("/admin/login")({
   beforeLoad: async () => {
     const session = await getAdminSession();
     if (session.authenticated) throw redirect({ to: "/admin" });
+    if (session.pendingMfa) throw redirect({ to: "/admin/mfa" });
   },
   head: () => pageHead("ورود کارکنان", "ورود به پنل مدیریت کلینیک رشد."),
   component: AdminLogin,
@@ -58,8 +59,9 @@ function AdminLogin() {
       toast.error(result.error);
       return;
     }
+    // Password accepted: next comes the two-factor step.
     // Full page load, so nothing from the logged-out state stays in memory.
-    window.location.assign("/admin");
+    window.location.assign("/admin/mfa");
   }
 
   return (
@@ -99,7 +101,7 @@ function AdminLogin() {
               disabled={busy || !captcha}
               className="field-full"
             >
-              {busy ? "در حال ورود..." : "ورود"}
+              {busy ? "در حال ورود..." : "ادامه"}
             </Button>
           </form>
         </div>
