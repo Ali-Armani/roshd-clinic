@@ -71,6 +71,13 @@ async function registerFailure(row: MfaRow): Promise<void> {
   await db().from("admin_mfa").update(update).eq("user_id", row.user_id);
 }
 
+// Persian/Arabic digits (typed with a Persian keyboard) become normal digits.
+function toAsciiDigits(text: string): string {
+  return text
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
 async function checkTotp(
   userId: string,
   code: string,
@@ -80,7 +87,23 @@ async function checkTotp(
   if (!row || row.enrolled !== expectEnrolled) return "invalid";
   if (isLocked(row)) return "locked";
   const secret = base32Decode(decryptSecret(row.secret_enc, encKey()));
-  const step = verifyTotp(secret, code);
+  const typed = toAsciiDigits(code);
+  const step = verifyTotp(secret, typed);
+  if (process.env["NODE_ENV"] !== "production") {
+    // Development only. Never prints the secret or the code.
+    const now = Math.floor(Date.now() / 30000);
+    const wide = verifyTotp(secret, typed, Date.now(), 10);
+    console.warn(
+      "[admin-mfa] check:",
+      step === null
+        ? wide === null
+          ? "no match within +-5 minutes (wrong key typed, or not a 6-digit code)"
+          : `clock offset of ${wide - now} steps (30 s each)`
+        : step <= row.last_used_step
+          ? "code already used"
+          : "code accepted",
+    );
+  }
   // A code that was already used is rejected (replay protection).
   if (step === null || step <= row.last_used_step) {
     await registerFailure(row);
@@ -183,7 +206,7 @@ export async function verifyLoginCode(
   userId: string,
   raw: string,
 ): Promise<CodeResult> {
-  const compact = raw.replace(/[\s-]/g, "");
+  const compact = toAsciiDigits(raw).replace(/[\s-]/g, "");
   if (/^[0-9]{6}$/.test(compact)) return checkTotp(userId, compact, true);
   if (/^[A-Za-z0-9]{10}$/.test(compact))
     return useRecoveryCode(userId, compact);

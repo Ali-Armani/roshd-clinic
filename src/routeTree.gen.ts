@@ -27,6 +27,8 @@ import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
 import { Route as TherapistsIndexRouteImport } from './routes/therapists/index'
 import { Route as TherapistsIdRouteImport } from './routes/therapists/$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminAccountRouteImport } from './routes/_authenticated/admin/account'
+import { Route as AuthenticatedAdminNewRouteImport } from './routes/_authenticated/admin/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -117,6 +119,17 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminAccountRoute =
+  AuthenticatedAdminAccountRouteImport.update({
+    id: '/admin/account',
+    path: '/admin/account',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminNewRoute = AuthenticatedAdminNewRouteImport.update({
+  id: '/admin/new',
+  path: '/admin/new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -135,6 +148,8 @@ export interface FileRoutesByFullPath {
   '/articles/': typeof ArticlesIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/therapists/': typeof TherapistsIndexRoute
+  '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/new': typeof AuthenticatedAdminNewRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -154,6 +169,8 @@ export interface FileRoutesByTo {
   '/articles': typeof ArticlesIndexRoute
   '/services': typeof ServicesIndexRoute
   '/therapists': typeof TherapistsIndexRoute
+  '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/new': typeof AuthenticatedAdminNewRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -175,6 +192,8 @@ export interface FileRoutesById {
   '/articles/': typeof ArticlesIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/therapists/': typeof TherapistsIndexRoute
+  '/_authenticated/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/_authenticated/admin/new': typeof AuthenticatedAdminNewRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -196,6 +215,8 @@ export interface FileRouteTypes {
     | '/articles/'
     | '/services/'
     | '/therapists/'
+    | '/admin/account'
+    | '/admin/new'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -215,6 +236,8 @@ export interface FileRouteTypes {
     | '/articles'
     | '/services'
     | '/therapists'
+    | '/admin/account'
+    | '/admin/new'
     | '/admin'
   id:
     | '__root__'
@@ -235,6 +258,8 @@ export interface FileRouteTypes {
     | '/articles/'
     | '/services/'
     | '/therapists/'
+    | '/_authenticated/admin/account'
+    | '/_authenticated/admin/new'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -386,14 +411,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/account': {
+      id: '/_authenticated/admin/account'
+      path: '/admin/account'
+      fullPath: '/admin/account'
+      preLoaderRoute: typeof AuthenticatedAdminAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/new': {
+      id: '/_authenticated/admin/new'
+      path: '/admin/new'
+      fullPath: '/admin/new'
+      preLoaderRoute: typeof AuthenticatedAdminNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminAccountRoute: typeof AuthenticatedAdminAccountRoute
+  AuthenticatedAdminNewRoute: typeof AuthenticatedAdminNewRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminAccountRoute: AuthenticatedAdminAccountRoute,
+  AuthenticatedAdminNewRoute: AuthenticatedAdminNewRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 

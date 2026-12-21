@@ -1,95 +1,187 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/clinic/clinic-shell";
-import { PasswordInput } from "@/components/clinic/password-input";
-import { pageHead } from "@/lib/clinic";
-import { adminLogout, changeAdminPassword } from "@/lib/admin-auth.functions";
+import { AppointmentCard } from "@/components/clinic/appointment-card";
+import { pageHead, faNumber } from "@/lib/clinic";
+import {
+  adminCancelAppointment,
+  adminConfirmAppointment,
+  adminDayAppointments,
+  adminPendingAppointments,
+} from "@/lib/admin-appointments.functions";
+import { isUnauthorized, shiftDayKey, todayKey } from "@/lib/admin-client";
+import type { AdminAppointment } from "@/lib/admin-types";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
-  head: () => pageHead("پنل مدیریت", "مدیریت نوبت‌های کلینیک رشد."),
+  head: () => pageHead("نوبت‌ها", "مدیریت نوبت‌های کلینیک رشد."),
   component: AdminHome,
 });
 
+// Persian date with weekday, e.g. "دوشنبه ۳۰ آذر ۱۴۰۵". Days are Tehran days.
+const dayText = (key: string, withYear = true) =>
+  new Intl.DateTimeFormat("fa-IR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(withYear ? { year: "numeric" as const } : {}),
+    timeZone: "Asia/Tehran",
+  }).format(new Date(`${key}T12:00:00+03:30`));
+
 function AdminHome() {
+  const [date, setDate] = useState(todayKey);
+  const [day, setDay] = useState<AdminAppointment[]>([]);
+  const [pending, setPending] = useState<AdminAppointment[]>([]);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
-  async function logout() {
-    setBusy(true);
-    await adminLogout().catch(() => undefined);
-    window.location.assign("/admin/login");
+  function fail(e: unknown) {
+    if (isUnauthorized(e)) {
+      window.location.assign("/admin/login");
+      return;
+    }
+    toast.error("انجام کار ممکن نشد. دوباره تلاش کنید.");
   }
 
-  async function changePassword(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const f = new FormData(form);
-    const current = String(f.get("current") ?? "");
-    const next = String(f.get("next") ?? "");
-    const again = String(f.get("again") ?? "");
-    if (next.length < 12) {
-      toast.error("رمز جدید باید حداقل ۱۲ نویسه باشد.");
-      return;
+  async function load(forDate: string) {
+    setLoading(true);
+    try {
+      const [d, p] = await Promise.all([
+        adminDayAppointments({ data: { date: forDate } }),
+        adminPendingAppointments(),
+      ]);
+      setDay(d);
+      setPending(p);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setLoading(false);
     }
-    if (next !== again) {
-      toast.error("تکرار رمز جدید با رمز جدید یکی نیست.");
-      return;
-    }
-    setBusy(true);
-    const result = await changeAdminPassword({
-      data: { current, next },
-    }).catch(() => ({
-      error: "تغییر رمز ممکن نشد. اگر نشست شما تمام شده، دوباره وارد شوید.",
-    }));
-    setBusy(false);
-    if (result.error) {
-      toast.error(result.error);
-      return;
-    }
-    form.reset();
-    toast.success("رمز عبور تغییر کرد.");
   }
+
+  useEffect(() => {
+    void load(date);
+  }, [date]);
+
+  async function run(
+    action: () => Promise<{ error: string | null }>,
+    success: string,
+  ) {
+    setBusy(true);
+    try {
+      const r = await action();
+      if (r.error) {
+        toast.error(r.error);
+      } else {
+        toast.success(success);
+        await load(date);
+      }
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const confirm = (id: string) =>
+    run(() => adminConfirmAppointment({ data: { id } }), "نوبت تأیید شد.");
+  const cancel = (id: string, reason: string) =>
+    run(
+      () => adminCancelAppointment({ data: { id, reason } }),
+      "نوبت لغو شد و ساعت آن آزاد شد.",
+    );
+
+  const today = todayKey();
+  const tomorrow = shiftDayKey(today, 1);
+  // 7 days back (to check what happened) and 30 days ahead (the booking range).
+  const dayOptions = Array.from({ length: 38 }, (_, i) =>
+    shiftDayKey(today, i - 7),
+  );
 
   return (
     <>
       <PageHeader
-        title="پنل مدیریت"
-        description="ورود شما با موفقیت انجام شد."
+        title="نوبت‌ها"
+        description="درخواست‌های در انتظار تأیید و نوبت‌های هر روز."
       />
       <section className="section">
-        <div className="container">
-          <form
-            className="form-panel form-grid"
-            onSubmit={changePassword}
-            noValidate
-          >
-            <h2 className="field-full">تغییر رمز عبور</h2>
-            <p className="field-full text-xs text-muted-foreground">
-              رمز جدید باید حداقل ۱۲ نویسه باشد. بهتر است از یک برنامه مدیریت
-              رمز استفاده کنید و رمز را با کسی در میان نگذارید.
-            </p>
-            <label className="field field-full">
-              رمز فعلی
-              <PasswordInput name="current" autoComplete="current-password" />
-            </label>
-            <label className="field field-full">
-              رمز جدید
-              <PasswordInput name="next" autoComplete="new-password" />
-            </label>
-            <label className="field field-full">
-              تکرار رمز جدید
-              <PasswordInput name="again" autoComplete="new-password" />
-            </label>
-            <Button type="submit" disabled={busy} className="field-full">
-              تغییر رمز
-            </Button>
-          </form>
+        <div className="container grid gap-6">
           <p>
-            <Button variant="outline" onClick={logout} disabled={busy}>
-              خروج از حساب
+            <Button asChild>
+              <Link to="/admin/new">ثبت نوبت جدید (حضوری یا تلفنی)</Link>
             </Button>
           </p>
+
+          {pending.length > 0 && (
+            <div>
+              <h2>
+                در انتظار تأیید ({faNumber(String(pending.length))})
+              </h2>
+              <ul className="grid gap-2">
+                {pending.map((a) => (
+                  <AppointmentCard
+                    key={a.id}
+                    a={a}
+                    showDate
+                    busy={busy}
+                    onConfirm={confirm}
+                    onCancel={cancel}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant={date === today ? "default" : "outline"}
+                onClick={() => setDate(todayKey())}
+              >
+                امروز
+              </Button>
+              <Button
+                size="sm"
+                variant={date === tomorrow ? "default" : "outline"}
+                onClick={() => setDate(shiftDayKey(todayKey(), 1))}
+              >
+                فردا
+              </Button>
+              <select
+                aria-label="انتخاب روز دیگر"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="rounded-md border px-2 py-1 text-sm"
+              >
+                {dayOptions.map((k) => (
+                  <option key={k} value={k}>
+                    {dayText(k, false)}
+                    {k === today ? " (امروز)" : k === tomorrow ? " (فردا)" : ""}
+                  </option>
+                ))}
+              </select>
+              <h2 className="m-0">{dayText(date)}</h2>
+            </div>
+            {loading ? (
+              <p>در حال بارگذاری...</p>
+            ) : day.length === 0 ? (
+              <p>برای این روز نوبتی ثبت نشده است.</p>
+            ) : (
+              <ul className="mt-3 grid gap-2">
+                {day.map((a) => (
+                  <AppointmentCard
+                    key={a.id}
+                    a={a}
+                    busy={busy}
+                    onConfirm={confirm}
+                    onCancel={cancel}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </section>
     </>
