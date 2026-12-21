@@ -95,26 +95,42 @@ export async function checkStaffPassword(
   if (!url || !key) {
     throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY");
   }
-  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+  const base = url.replace(/\/+$/, "");
+  const res = await fetch(`${base}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: { apikey: key, "content-type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    // Server log only. The browser still gets the same generic message.
+    const detail = (await res.json().catch(() => null)) as {
+      error_code?: string;
+    } | null;
+    console.warn(
+      "[admin-login] Supabase rejected the login:",
+      res.status,
+      detail?.error_code ?? "",
+    );
+    return null;
+  }
   const body = (await res.json()) as {
     access_token?: string;
     user?: { id?: string };
   };
   // We keep our own session. Revoke the Supabase one we just created (best effort).
   if (body.access_token) {
-    await fetch(`${url}/auth/v1/logout?scope=local`, {
+    await fetch(`${base}/auth/v1/logout?scope=local`, {
       method: "POST",
       headers: { apikey: key, authorization: `Bearer ${body.access_token}` },
     }).catch(() => undefined);
   }
   const userId = body.user?.id;
   if (!userId) return null;
-  return (await staffRoles(userId)).length > 0 ? userId : null;
+  const roles = await staffRoles(userId);
+  if (roles.length === 0) {
+    console.warn("[admin-login] correct password but no staff role");
+  }
+  return roles.length > 0 ? userId : null;
 }
 
 // Creates a fresh session and sets the cookie. Any older session of this user
