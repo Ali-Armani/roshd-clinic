@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/clinic/clinic-shell";
@@ -35,6 +35,8 @@ function AdminHome() {
   const [pending, setPending] = useState<AdminAppointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  // Only the newest request may update the page (a slow old answer must not win).
+  const latest = useRef(0);
 
   function fail(e: unknown) {
     if (isUnauthorized(e)) {
@@ -45,18 +47,20 @@ function AdminHome() {
   }
 
   async function load(forDate: string) {
+    const id = ++latest.current;
     setLoading(true);
     try {
       const [d, p] = await Promise.all([
         adminDayAppointments({ data: { date: forDate } }),
         adminPendingAppointments(),
       ]);
+      if (id !== latest.current) return;
       setDay(d);
       setPending(p);
     } catch (e) {
-      fail(e);
+      if (id === latest.current) fail(e);
     } finally {
-      setLoading(false);
+      if (id === latest.current) setLoading(false);
     }
   }
 
@@ -149,19 +153,25 @@ function AdminHome() {
               >
                 فردا
               </Button>
-              <select
-                aria-label="انتخاب روز دیگر"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="rounded-md border px-2 py-1 text-sm"
-              >
-                {dayOptions.map((k) => (
-                  <option key={k} value={k}>
-                    {dayText(k, false)}
-                    {k === today ? " (امروز)" : k === tomorrow ? " (فردا)" : ""}
-                  </option>
-                ))}
-              </select>
+              <label className="flex items-center gap-2 text-sm">
+                تقویم نوبت‌ها
+                <select
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="rounded-md border px-2 py-1 text-sm"
+                >
+                  {dayOptions.map((k) => (
+                    <option key={k} value={k}>
+                      {dayText(k, false)}
+                      {k === today
+                        ? " (امروز)"
+                        : k === tomorrow
+                          ? " (فردا)"
+                          : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <h2 className="m-0">{dayText(date)}</h2>
             </div>
             {loading ? (
