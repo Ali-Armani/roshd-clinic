@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/clinic/clinic-shell";
 import { AppointmentCard } from "@/components/clinic/appointment-card";
-import { pageHead, persianDate, faNumber } from "@/lib/clinic";
+import { pageHead, faNumber } from "@/lib/clinic";
 import {
   adminCancelAppointment,
   adminConfirmAppointment,
@@ -18,6 +18,16 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => pageHead("نوبت‌ها", "مدیریت نوبت‌های کلینیک رشد."),
   component: AdminHome,
 });
+
+// Persian date with weekday, e.g. "دوشنبه ۳۰ آذر ۱۴۰۵". Days are Tehran days.
+const dayText = (key: string, withYear = true) =>
+  new Intl.DateTimeFormat("fa-IR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(withYear ? { year: "numeric" as const } : {}),
+    timeZone: "Asia/Tehran",
+  }).format(new Date(`${key}T12:00:00+03:30`));
 
 function AdminHome() {
   const [date, setDate] = useState(todayKey);
@@ -82,6 +92,13 @@ function AdminHome() {
       "نوبت لغو شد و ساعت آن آزاد شد.",
     );
 
+  const today = todayKey();
+  const tomorrow = shiftDayKey(today, 1);
+  // 7 days back (to check what happened) and 30 days ahead (the booking range).
+  const dayOptions = Array.from({ length: 38 }, (_, i) =>
+    shiftDayKey(today, i - 7),
+  );
+
   return (
     <>
       <PageHeader
@@ -119,27 +136,33 @@ function AdminHome() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
-                variant="outline"
                 size="sm"
-                onClick={() => setDate((d) => shiftDayKey(d, 1))}
-              >
-                روز بعد
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
+                variant={date === today ? "default" : "outline"}
                 onClick={() => setDate(todayKey())}
               >
                 امروز
               </Button>
               <Button
-                variant="outline"
                 size="sm"
-                onClick={() => setDate((d) => shiftDayKey(d, -1))}
+                variant={date === tomorrow ? "default" : "outline"}
+                onClick={() => setDate(shiftDayKey(todayKey(), 1))}
               >
-                روز قبل
+                فردا
               </Button>
-              <h2 className="m-0">{persianDate(`${date}T12:00:00+03:30`)}</h2>
+              <select
+                aria-label="انتخاب روز دیگر"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="rounded-md border px-2 py-1 text-sm"
+              >
+                {dayOptions.map((k) => (
+                  <option key={k} value={k}>
+                    {dayText(k, false)}
+                    {k === today ? " (امروز)" : k === tomorrow ? " (فردا)" : ""}
+                  </option>
+                ))}
+              </select>
+              <h2 className="m-0">{dayText(date)}</h2>
             </div>
             {loading ? (
               <p>در حال بارگذاری...</p>
