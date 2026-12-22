@@ -53,7 +53,7 @@ export function WeekCalendar({
     <div className="overflow-x-auto">
       <table
         dir="rtl"
-        className="w-full min-w-[34rem] table-fixed border-collapse text-center"
+        className="w-full min-w-[21rem] table-fixed border-collapse text-center"
       >
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -62,7 +62,7 @@ export function WeekCalendar({
               <th
                 key={name}
                 scope="col"
-                className="border bg-slate-100 px-1 py-2 text-sm font-semibold"
+                className="border bg-slate-100 px-0.5 py-2 text-xs font-semibold sm:px-1 sm:text-sm"
               >
                 {name}
               </th>
@@ -88,7 +88,7 @@ export function WeekCalendar({
                       aria-label={label}
                       title={label}
                       onClick={() => onSelect(key)}
-                      className={`flex h-full min-h-[4.25rem] w-full flex-col items-center justify-start gap-0.5 px-1 py-2 text-center disabled:cursor-not-allowed ${isSelected ? "bg-primary text-primary-foreground" : toneClass[cell.tone]} ${key === today ? "ring-2 ring-inset ring-primary/60" : ""}`}
+                      className={`flex h-full min-h-[4.25rem] w-full flex-col items-center justify-start gap-0.5 px-0.5 py-2 sm:px-1 text-center disabled:cursor-not-allowed ${isSelected ? "bg-primary text-primary-foreground" : toneClass[cell.tone]} ${key === today ? "ring-2 ring-inset ring-primary/60" : ""}`}
                     >
                       <span className="text-lg font-semibold leading-tight">
                         {j.day}
