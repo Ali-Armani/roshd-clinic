@@ -129,7 +129,7 @@ function AdminHome() {
     if (key > today && s.count > 0 && !s.free) {
       return { enabled: true, tone: "full", note: `${note} · پر` };
     }
-    if (!s.free && s.count === 0) {
+    if (key !== today && !s.free && s.count === 0) {
       return { enabled: true, tone: "unavailable", note };
     }
     return { enabled: true, tone: "free", note };
