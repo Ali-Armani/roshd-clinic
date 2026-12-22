@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { MapPin, Phone, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPublicClinic, submitContact } from "@/lib/clinic.functions";
 import {
@@ -89,7 +89,6 @@ function Contact() {
                 "شماره تماس",
                 settings?.["phone"] ? faNumber(settings["phone"]) : "",
               ],
-              [Mail, "رایانامه", settings?.["email"]],
               [Clock, "ساعات کاری", settings?.["hours"]],
             ].map(([Icon, label, value]) => {
               const I = Icon as typeof MapPin;

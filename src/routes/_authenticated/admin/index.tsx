@@ -27,6 +27,19 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 
 const faCount = new Intl.NumberFormat("fa-IR");
 
+// Explains the calendar colors. The color name is written too, not only shown.
+const legend = [
+  {
+    box: "border-purple-300 bg-purple-100",
+    text: "بنفش: همه وقت\u200cها پر شده",
+  },
+  {
+    box: "border-yellow-300 bg-yellow-100",
+    text: "زرد: تعطیل",
+  },
+  { box: "border-slate-300 bg-slate-50", text: "خاکستری: روزهای گذشته" },
+];
+
 function AdminHome() {
   const [date, setDate] = useState(todayKey);
   const [day, setDay] = useState<AdminAppointment[]>([]);
@@ -124,15 +137,14 @@ function AdminHome() {
   const getCell = (key: string): CalendarCell => {
     const s = summary.get(key);
     if (!s) return { enabled: false, tone: "outside" };
-    const note = `${faCount.format(s.count)} نوبت`;
-    if (key < today) return { enabled: true, tone: "past", note };
+    if (key < today) return { enabled: true, tone: "past", count: s.count };
     if (key > today && s.count > 0 && !s.free) {
-      return { enabled: true, tone: "full", note: `${note} · پر` };
+      return { enabled: true, tone: "full", count: s.count, full: true };
     }
     if (key !== today && !s.free && s.count === 0) {
-      return { enabled: true, tone: "unavailable", note };
+      return { enabled: true, tone: "unavailable", count: 0 };
     }
-    return { enabled: true, tone: "free", note };
+    return { enabled: true, tone: "free", count: s.count };
   };
 
   return (
@@ -210,10 +222,17 @@ function AdminHome() {
                   onSelect={setDate}
                   caption="تقویم نوبت‌ها: تعداد نوبت‌های هر روز"
                 />
-                <p className="text-xs text-muted-foreground">
-                  بنفش: روز پر است · زرد: وقت خالی و نوبتی ندارد · خاکستری: روز
-                  گذشته
-                </p>
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  {legend.map((item) => (
+                    <li key={item.text} className="flex items-center gap-1">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block h-3 w-3 rounded-sm border ${item.box}`}
+                      />
+                      {item.text}
+                    </li>
+                  ))}
+                </ul>
               </>
             )}
 

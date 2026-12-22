@@ -17,8 +17,11 @@ export type CalendarTone = "free" | "unavailable" | "full" | "past" | "outside";
 export type CalendarCell = {
   enabled: boolean;
   tone: CalendarTone;
-  note?: string;
+  count?: number; // appointments on that day (admin calendar only)
+  full?: boolean; // adds the word "پر" (admin calendar only)
 };
+
+const faCount = new Intl.NumberFormat("fa-IR");
 
 const toneClass: Record<CalendarTone, string> = {
   free: "bg-white hover:bg-slate-100",
@@ -77,7 +80,13 @@ export function WeekCalendar({
                 const j = jalali(key);
                 const isSelected = key === selected && cell.enabled;
                 const weekday = WEEK_COLUMNS[weekdayIndex(key)] ?? "";
-                const label = `${weekday} ${j.day} ${j.month} ${j.year}${cell.note ? `، ${cell.note}` : ""}${cell.enabled ? "" : "، قابل انتخاب نیست"}`;
+                const countText =
+                  cell.count === undefined
+                    ? ""
+                    : cell.count > 0
+                      ? `، ${faCount.format(cell.count)} نوبت ثبت\u200cشده`
+                      : "، بدون نوبت";
+                const label = `${weekday} ${j.day} ${j.month} ${j.year}${countText}${cell.full ? "، پر" : ""}${cell.enabled ? "" : "، قابل انتخاب نیست"}`;
                 return (
                   <td key={key} className="h-px border p-0 align-top">
                     <button
@@ -96,9 +105,24 @@ export function WeekCalendar({
                       <span className="text-xs leading-tight">
                         {monthYearText(key)}
                       </span>
-                      {cell.note && (
-                        <span className="mt-0.5 text-xs font-medium leading-tight">
-                          {cell.note}
+                      {cell.count !== undefined &&
+                        (cell.count > 0 ? (
+                          <span className="mt-0.5 text-xs leading-tight">
+                            <strong
+                              className={`text-sm font-bold ${isSelected ? "" : "text-orange-700"}`}
+                            >
+                              {faCount.format(cell.count)}
+                            </strong>
+                            {" نوبت ثبت\u200cشده"}
+                          </span>
+                        ) : (
+                          <span className="mt-0.5 text-xs leading-tight opacity-60">
+                            بدون نوبت
+                          </span>
+                        ))}
+                      {cell.full && (
+                        <span className="text-xs font-semibold leading-tight">
+                          پر
                         </span>
                       )}
                     </button>
