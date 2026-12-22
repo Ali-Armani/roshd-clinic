@@ -37,3 +37,7 @@ export type AdminLookups = {
   services: AdminService[];
   therapists: AdminTherapist[];
 };
+
+// One day of the appointments calendar (count excludes cancelled appointments;
+// free = at least one bookable time is left on that day).
+export type AdminDaySummary = { date: string; count: number; free: boolean };

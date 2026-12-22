@@ -17,14 +17,9 @@ import {
   adminPatientHistory,
   getAdminLookups,
 } from "@/lib/admin-appointments.functions";
-import {
-  WEEK_COLUMNS,
-  buildWeeks,
-  isUnauthorized,
-  tehranKey,
-  todayKey,
-  weekdayIndex,
-} from "@/lib/admin-client";
+import { isUnauthorized, tehranKey, todayKey } from "@/lib/admin-client";
+import { fullDayText } from "@/lib/calendar";
+import { WeekCalendar } from "@/components/clinic/week-calendar";
 import type {
   AdminAppointment,
   AdminLookups,
@@ -39,104 +34,6 @@ export const Route = createFileRoute("/_authenticated/admin/new")({
 
 type Visit = "child" | "adult";
 type Source = "walk_in" | "phone";
-
-const faDay = new Intl.DateTimeFormat("fa-IR", {
-  day: "numeric",
-  timeZone: "Asia/Tehran",
-});
-const faMonthYear = new Intl.DateTimeFormat("fa-IR", {
-  month: "long",
-  year: "numeric",
-  timeZone: "Asia/Tehran",
-});
-const faFullDay = new Intl.DateTimeFormat("fa-IR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "Asia/Tehran",
-});
-const atNoon = (key: string) => new Date(`${key}T12:00:00+03:30`);
-
-// Weekly calendar: one column per weekday (Saturday first, no Friday), one row
-// per week. Fixed equal columns keep every date under its own weekday, no matter
-// how long the month name is. Days without a free time are shown but disabled.
-function DayCalendar({
-  slots,
-  selected,
-  onSelect,
-}: {
-  slots: AdminSlot[];
-  selected: string;
-  onSelect: (key: string) => void;
-}) {
-  const today = todayKey();
-  const available = new Set(slots.map((s) => tehranKey(s.starts_at)));
-  const lastFree = [...available].sort().pop() ?? today;
-  const weeks = buildWeeks(today, lastFree > today ? lastFree : today);
-
-  return (
-    <div className="overflow-x-auto">
-      <table
-        dir="rtl"
-        className="w-full min-w-[34rem] table-fixed border-collapse text-center"
-      >
-        <caption className="sr-only">
-          تقویم روزهای دارای وقت خالی. روزهای خاکستری وقت خالی ندارند.
-        </caption>
-        <thead>
-          <tr>
-            {WEEK_COLUMNS.map((name) => (
-              <th
-                key={name}
-                scope="col"
-                className="border bg-slate-100 px-1 py-2 text-sm font-semibold"
-              >
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week) => (
-            <tr key={week[0]}>
-              {week.map((key) => {
-                const enabled = available.has(key);
-                const isSelected = key === selected;
-                const weekday = WEEK_COLUMNS[weekdayIndex(key)] ?? "";
-                const state = isSelected
-                  ? "bg-primary text-primary-foreground"
-                  : enabled
-                    ? "hover:bg-slate-100"
-                    : "cursor-not-allowed bg-slate-50 text-slate-400";
-                return (
-                  <td key={key} className="h-px border p-0 align-top">
-                    <button
-                      type="button"
-                      disabled={!enabled}
-                      aria-pressed={isSelected}
-                      aria-current={key === today ? "date" : undefined}
-                      aria-label={`${weekday} ${faDay.format(atNoon(key))} ${faMonthYear.format(atNoon(key))}${enabled ? "" : "، وقت خالی ندارد"}`}
-                      onClick={() => onSelect(key)}
-                      className={`flex h-full min-h-[4.25rem] w-full flex-col items-center justify-start gap-0.5 px-1 py-2 text-center ${state} ${key === today ? "ring-2 ring-inset ring-primary/60" : ""}`}
-                    >
-                      <span className="text-lg font-semibold leading-tight">
-                        {faDay.format(atNoon(key))}
-                      </span>
-                      <span className="text-xs leading-tight">
-                        {faMonthYear.format(atNoon(key))}
-                      </span>
-                    </button>
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 function NewAppointment() {
   const [lookups, setLookups] = useState<AdminLookups | null>(null);
@@ -230,6 +127,9 @@ function NewAppointment() {
     lookups && service
       ? lookups.therapists.filter((t) => service.therapistIds.includes(t.id))
       : [];
+  const today = todayKey();
+  const freeDays = new Set(slots.map((s) => tehranKey(s.starts_at)));
+  const lastFree = [...freeDays].sort().pop() ?? today;
   const times = slots.filter((s) => tehranKey(s.starts_at) === day);
   const knownNames = [
     ...new Map(history.map((h) => [h.patient_name, h.visit_type])).entries(),
@@ -363,21 +263,31 @@ function NewAppointment() {
                   <div>
                     <strong>روز</strong>
                     <div className="mt-2">
-                      <DayCalendar
-                        slots={slots}
+                      <WeekCalendar
+                        firstKey={today}
+                        lastKey={lastFree > today ? lastFree : today}
                         selected={day}
+                        caption="تقویم روزهای دارای وقت خالی"
+                        getCell={(key) =>
+                          freeDays.has(key)
+                            ? { enabled: true, tone: "free" }
+                            : { enabled: false, tone: "unavailable" }
+                        }
                         onSelect={(key) => {
                           setDay(key);
                           setSlot(null);
                         }}
                       />
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        روزهای زردرنگ وقت خالی ندارند.
+                      </p>
                     </div>
                   </div>
                 )}
 
                 {day && (
                   <div>
-                    <strong>ساعت‌های خالی: {faFullDay.format(atNoon(day))}</strong>
+                    <strong>ساعت‌های خالی: {fullDayText(day)}</strong>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {times.map((s) => (
                         <Button

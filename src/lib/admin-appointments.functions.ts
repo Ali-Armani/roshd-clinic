@@ -10,6 +10,7 @@ import {
   adminLookups,
   adminSlots,
   appointmentsOnDay,
+  calendarSummary,
   cancelAppointment,
   confirmAppointment,
   createStaffAppointment,
@@ -44,6 +45,13 @@ export const adminDayAppointments = createServerFn({ method: "POST" })
     await requireStaff();
     return appointmentsOnDay(data.date);
   });
+
+export const adminCalendarSummary = createServerFn({ method: "POST" }).handler(
+  async () => {
+    await requireStaff();
+    return calendarSummary();
+  },
+);
 
 export const adminPendingAppointments = createServerFn({
   method: "POST",

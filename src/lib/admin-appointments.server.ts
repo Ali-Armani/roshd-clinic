@@ -4,9 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type {
   AdminAppointment,
+  AdminDaySummary,
   AdminLookups,
   AdminSlot,
 } from "@/lib/admin-types";
+import { shiftDayKey, tehranKey, todayKey } from "@/lib/calendar";
 
 // The generated Database type does not know our newer columns.
 const db = () => supabaseAdmin as unknown as SupabaseClient;
@@ -227,4 +229,37 @@ export async function cancelAppointment(
     p_reason: reason,
   });
   return { error: error ? friendly(error) : null };
+}
+
+// For the appointments calendar: for each day from 7 days ago to 30 days ahead,
+// how many appointments exist (cancelled ones are not counted) and whether any
+// time can still be booked (for any service).
+export async function calendarSummary(): Promise<AdminDaySummary[]> {
+  const today = todayKey();
+  const { from } = tehranDayRange(shiftDayKey(today, -7));
+  const { to } = tehranDayRange(shiftDayKey(today, 30));
+  const [rows, lookups] = await Promise.all([
+    db()
+      .from("appointments")
+      .select("starts_at")
+      .gte("starts_at", from)
+      .lt("starts_at", to)
+      .neq("status", "cancelled"),
+    adminLookups(),
+  ]);
+  if (rows.error) throw rows.error;
+  const counts = new Map<string, number>();
+  for (const r of (rows.data ?? []) as { starts_at: string }[]) {
+    const key = tehranKey(r.starts_at);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const freeDays = new Set<string>();
+  const lists = await Promise.all(lookups.services.map((sv) => adminSlots(sv.id)));
+  for (const list of lists) {
+    for (const slot of list) freeDays.add(tehranKey(slot.starts_at));
+  }
+  return Array.from({ length: 38 }, (_, i) => {
+    const date = shiftDayKey(today, i - 7);
+    return { date, count: counts.get(date) ?? 0, free: freeDays.has(date) };
+  });
 }

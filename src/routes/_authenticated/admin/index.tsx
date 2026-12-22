@@ -4,35 +4,36 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/clinic/clinic-shell";
 import { AppointmentCard } from "@/components/clinic/appointment-card";
-import { pageHead, faNumber } from "@/lib/clinic";
 import {
+  WeekCalendar,
+  type CalendarCell,
+} from "@/components/clinic/week-calendar";
+import { pageHead } from "@/lib/clinic";
+import {
+  adminCalendarSummary,
   adminCancelAppointment,
   adminConfirmAppointment,
   adminDayAppointments,
   adminPendingAppointments,
 } from "@/lib/admin-appointments.functions";
 import { isUnauthorized, shiftDayKey, todayKey } from "@/lib/admin-client";
-import type { AdminAppointment } from "@/lib/admin-types";
+import { fullDayText, shortDayText } from "@/lib/calendar";
+import type { AdminAppointment, AdminDaySummary } from "@/lib/admin-types";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => pageHead("نوبت‌ها", "مدیریت نوبت‌های کلینیک رشد."),
   component: AdminHome,
 });
 
-// Persian date with weekday, e.g. "دوشنبه ۳۰ آذر ۱۴۰۵". Days are Tehran days.
-const dayText = (key: string, withYear = true) =>
-  new Intl.DateTimeFormat("fa-IR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    ...(withYear ? { year: "numeric" as const } : {}),
-    timeZone: "Asia/Tehran",
-  }).format(new Date(`${key}T12:00:00+03:30`));
+const faCount = new Intl.NumberFormat("fa-IR");
 
 function AdminHome() {
   const [date, setDate] = useState(todayKey);
   const [day, setDay] = useState<AdminAppointment[]>([]);
   const [pending, setPending] = useState<AdminAppointment[]>([]);
+  const [summary, setSummary] = useState<Map<string, AdminDaySummary>>(
+    new Map(),
+  );
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   // Only the newest request may update the page (a slow old answer must not win).
@@ -64,9 +65,22 @@ function AdminHome() {
     }
   }
 
+  async function loadSummary() {
+    try {
+      const rows = await adminCalendarSummary();
+      setSummary(new Map(rows.map((r) => [r.date, r])));
+    } catch (e) {
+      fail(e);
+    }
+  }
+
   useEffect(() => {
     void load(date);
   }, [date]);
+
+  useEffect(() => {
+    void loadSummary();
+  }, []);
 
   async function run(
     action: () => Promise<{ error: string | null }>,
@@ -79,7 +93,7 @@ function AdminHome() {
         toast.error(r.error);
       } else {
         toast.success(success);
-        await load(date);
+        await Promise.all([load(date), loadSummary()]);
       }
     } catch (e) {
       fail(e);
@@ -98,10 +112,28 @@ function AdminHome() {
 
   const today = todayKey();
   const tomorrow = shiftDayKey(today, 1);
-  // 7 days back (to check what happened) and 30 days ahead (the booking range).
+  const firstKey = shiftDayKey(today, -7); // 7 days back, 30 days ahead
+  const lastKey = shiftDayKey(today, 30);
   const dayOptions = Array.from({ length: 38 }, (_, i) =>
     shiftDayKey(today, i - 7),
   );
+
+  // Day colors: purple = fully booked, yellow = nothing can be booked and nothing
+  // is booked, gray = past day, white = normal day. Today is never "full" here,
+  // because after working hours today has no free times left either.
+  const getCell = (key: string): CalendarCell => {
+    const s = summary.get(key);
+    if (!s) return { enabled: false, tone: "outside" };
+    const note = `${faCount.format(s.count)} نوبت`;
+    if (key < today) return { enabled: true, tone: "past", note };
+    if (key > today && s.count > 0 && !s.free) {
+      return { enabled: true, tone: "full", note: `${note} · پر` };
+    }
+    if (!s.free && s.count === 0) {
+      return { enabled: true, tone: "unavailable", note };
+    }
+    return { enabled: true, tone: "free", note };
+  };
 
   return (
     <>
@@ -119,9 +151,7 @@ function AdminHome() {
 
           {pending.length > 0 && (
             <div>
-              <h2>
-                در انتظار تأیید ({faNumber(String(pending.length))})
-              </h2>
+              <h2>در انتظار تأیید ({faCount.format(pending.length)})</h2>
               <ul className="grid gap-2">
                 {pending.map((a) => (
                   <AppointmentCard
@@ -137,7 +167,7 @@ function AdminHome() {
             </div>
           )}
 
-          <div>
+          <div className="grid gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
@@ -153,33 +183,47 @@ function AdminHome() {
               >
                 فردا
               </Button>
-              <label className="flex items-center gap-2 text-sm">
-                تقویم نوبت‌ها
-                <select
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="rounded-md border px-2 py-1 text-sm"
-                >
-                  {dayOptions.map((k) => (
-                    <option key={k} value={k}>
-                      {dayText(k, false)}
-                      {k === today
-                        ? " (امروز)"
-                        : k === tomorrow
-                          ? " (فردا)"
-                          : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <h2 className="m-0">{dayText(date)}</h2>
+              <select
+                aria-label="انتخاب روز"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="rounded-md border px-2 py-1 text-sm"
+              >
+                {dayOptions.map((k) => (
+                  <option key={k} value={k}>
+                    {shortDayText(k)}
+                    {k === today ? " (امروز)" : k === tomorrow ? " (فردا)" : ""}
+                  </option>
+                ))}
+              </select>
             </div>
+
+            {summary.size === 0 ? (
+              <p>در حال بارگذاری تقویم...</p>
+            ) : (
+              <>
+                <WeekCalendar
+                  firstKey={firstKey}
+                  lastKey={lastKey}
+                  selected={date}
+                  getCell={getCell}
+                  onSelect={setDate}
+                  caption="تقویم نوبت‌ها: تعداد نوبت‌های هر روز"
+                />
+                <p className="text-xs text-muted-foreground">
+                  بنفش: روز پر است · زرد: وقت خالی و نوبتی ندارد · خاکستری: روز
+                  گذشته
+                </p>
+              </>
+            )}
+
+            <h2 className="m-0">{fullDayText(date)}</h2>
             {loading ? (
               <p>در حال بارگذاری...</p>
             ) : day.length === 0 ? (
               <p>برای این روز نوبتی ثبت نشده است.</p>
             ) : (
-              <ul className="mt-3 grid gap-2">
+              <ul className="grid gap-2">
                 {day.map((a) => (
                   <AppointmentCard
                     key={a.id}
