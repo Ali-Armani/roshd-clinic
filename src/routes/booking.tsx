@@ -19,8 +19,9 @@ import {
   patientSchema,
   persianDate,
   persianTime,
-  dateKey,
 } from "@/lib/clinic";
+import { WeekCalendar } from "@/components/clinic/week-calendar";
+import { tehranKey, todayKey } from "@/lib/calendar";
 type Slot = {
   therapist_id: string;
   therapist_name: string;
@@ -84,8 +85,10 @@ function Booking() {
     ],
     [slots],
   );
-  const days = [...new Set(slots.map((s) => dateKey(s.starts_at)))];
-  const times = slots.filter((s) => dateKey(s.starts_at) === day);
+  const days = [...new Set(slots.map((s) => tehranKey(s.starts_at)))];
+  const times = slots.filter((s) => tehranKey(s.starts_at) === day);
+  const calToday = todayKey();
+  const calLast = [...days].sort().pop() ?? calToday;
   const selected = d.services.find((s) => s.id === service);
   async function submit() {
     if (!captcha) {
@@ -220,25 +223,30 @@ function Booking() {
               {loading ? (
                 <p className="loading">در حال بررسی...</p>
               ) : days.length ? (
-                <div className="choice-grid">
-                  {days.map((k) => {
-                    const first = slots.find((s) => dateKey(s.starts_at) === k);
-                    return (
-                      first && (
-                        <Button
-                          key={k}
-                          variant={day === k ? "default" : "outline"}
-                          onClick={() => {
-                            setDay(k);
-                            setStep(3);
-                          }}
-                        >
-                          {persianDate(first.starts_at)}
-                        </Button>
-                      )
-                    );
-                  })}
-                </div>
+                <>
+                  <p className="mb-3 text-sm">
+                    اگر فقط در یک روز هفته می‌توانید بیایید، فقط ستون همان روز را
+                    نگاه کنید.
+                  </p>
+                  <WeekCalendar
+                    firstKey={calToday}
+                    lastKey={calLast > calToday ? calLast : calToday}
+                    selected={day}
+                    caption="تقویم روزهای دارای وقت خالی"
+                    getCell={(key) =>
+                      days.includes(key)
+                        ? { enabled: true, tone: "free" }
+                        : { enabled: false, tone: "unavailable" }
+                    }
+                    onSelect={(key) => {
+                      setDay(key);
+                      setStep(3);
+                    }}
+                  />
+                  <p className="mt-2 text-sm">
+                    روزهای سفید وقت خالی دارند. روزهای زردرنگ وقت خالی ندارند.
+                  </p>
+                </>
               ) : (
                 <p className="notice">زمان خالی در سی روز آینده موجود نیست.</p>
               )}
