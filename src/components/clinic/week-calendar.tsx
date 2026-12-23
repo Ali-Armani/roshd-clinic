@@ -84,7 +84,7 @@ export function WeekCalendar({
                   cell.count === undefined
                     ? ""
                     : cell.count > 0
-                      ? `، ${faCount.format(cell.count)} نوبت ثبت\u200cشده`
+                      ? `، ${faCount.format(cell.count)} نوبت`
                       : "، بدون نوبت";
                 const label = `${weekday} ${j.day} ${j.month} ${j.year}${countText}${cell.full ? "، پر" : ""}${cell.enabled ? "" : "، قابل انتخاب نیست"}`;
                 return (
@@ -113,7 +113,7 @@ export function WeekCalendar({
                             >
                               {faCount.format(cell.count)}
                             </strong>
-                            {" نوبت ثبت\u200cشده"}
+                            {" نوبت"}
                           </span>
                         ) : (
                           <span className="mt-0.5 text-xs leading-tight opacity-60">
