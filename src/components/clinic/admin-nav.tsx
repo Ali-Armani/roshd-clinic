@@ -37,6 +37,13 @@ export function AdminNav() {
         ثبت نوبت جدید
       </Link>
       <Link
+        to="/admin/closures"
+        className={base}
+        activeProps={{ className: active }}
+      >
+        تعطیلی‌ها
+      </Link>
+      <Link
         to="/admin/account"
         className={base}
         activeProps={{ className: active }}
