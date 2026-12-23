@@ -28,6 +28,7 @@ import { Route as TherapistsIndexRouteImport } from './routes/therapists/index'
 import { Route as TherapistsIdRouteImport } from './routes/therapists/$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAccountRouteImport } from './routes/_authenticated/admin/account'
+import { Route as AuthenticatedAdminClosuresRouteImport } from './routes/_authenticated/admin/closures'
 import { Route as AuthenticatedAdminNewRouteImport } from './routes/_authenticated/admin/new'
 
 const IndexRoute = IndexRouteImport.update({
@@ -125,6 +126,12 @@ const AuthenticatedAdminAccountRoute =
     path: '/admin/account',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminClosuresRoute =
+  AuthenticatedAdminClosuresRouteImport.update({
+    id: '/admin/closures',
+    path: '/admin/closures',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminNewRoute = AuthenticatedAdminNewRouteImport.update({
   id: '/admin/new',
   path: '/admin/new',
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/services/': typeof ServicesIndexRoute
   '/therapists/': typeof TherapistsIndexRoute
   '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/closures': typeof AuthenticatedAdminClosuresRoute
   '/admin/new': typeof AuthenticatedAdminNewRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesIndexRoute
   '/therapists': typeof TherapistsIndexRoute
   '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/closures': typeof AuthenticatedAdminClosuresRoute
   '/admin/new': typeof AuthenticatedAdminNewRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -193,6 +202,7 @@ export interface FileRoutesById {
   '/services/': typeof ServicesIndexRoute
   '/therapists/': typeof TherapistsIndexRoute
   '/_authenticated/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/_authenticated/admin/closures': typeof AuthenticatedAdminClosuresRoute
   '/_authenticated/admin/new': typeof AuthenticatedAdminNewRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/services/'
     | '/therapists/'
     | '/admin/account'
+    | '/admin/closures'
     | '/admin/new'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/therapists'
     | '/admin/account'
+    | '/admin/closures'
     | '/admin/new'
     | '/admin'
   id:
@@ -259,6 +271,7 @@ export interface FileRouteTypes {
     | '/services/'
     | '/therapists/'
     | '/_authenticated/admin/account'
+    | '/_authenticated/admin/closures'
     | '/_authenticated/admin/new'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -418,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/closures': {
+      id: '/_authenticated/admin/closures'
+      path: '/admin/closures'
+      fullPath: '/admin/closures'
+      preLoaderRoute: typeof AuthenticatedAdminClosuresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/new': {
       id: '/_authenticated/admin/new'
       path: '/admin/new'
@@ -430,12 +450,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminAccountRoute: typeof AuthenticatedAdminAccountRoute
+  AuthenticatedAdminClosuresRoute: typeof AuthenticatedAdminClosuresRoute
   AuthenticatedAdminNewRoute: typeof AuthenticatedAdminNewRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminAccountRoute: AuthenticatedAdminAccountRoute,
+  AuthenticatedAdminClosuresRoute: AuthenticatedAdminClosuresRoute,
   AuthenticatedAdminNewRoute: AuthenticatedAdminNewRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
